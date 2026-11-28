@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.1 (2026-11-28)
+
+- **Every space in reach.** When the space pills don't all fit across the panel, a chevron beside +
+  lists All and every space, the one on show ticked: pick one to show it, and the strip scrolls to it.
+
 ## 1.11.0 (2026-11-02)
 
 - **Colour themes.** Settings → Look → Theme has four: Classic (the look Tack has always had), Midnight,

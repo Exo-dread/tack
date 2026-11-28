@@ -1,5 +1,11 @@
 # Tack Focus changelog
 
+## 0.8.1 (28 November 2026)
+
+- **Smoother sheets.** The Spaces switcher and the other sheets move more calmly. On a wide screen
+  the card fades and settles in place (and fades away when you pick), instead of sliding from below
+  and vanishing part way; on a phone the sheet slides up and stops without bouncing.
+
 ## 0.8.0 (1 November 2026)
 
 - **Tells you when it's updated.** A new version still applies by itself while you're away from

@@ -107,8 +107,9 @@ export class SpaceUi {
 
   private pickShow(id: string): void {
     haptics.tick();
-    this.setShow(id);
+    // The sheet starts going first, so redrawing the list behind it can't hold up its first frame.
     this.sheet?.close();
+    this.setShow(id);
   }
 
   // ------------------------------------------------------------------ picking a space
