@@ -44,8 +44,13 @@ export function presentSheet(
         return;
       }
       dialog.classList.add('closing');
+      // From wherever it is (mid-swipe, or still coming in).
       const from = getComputedStyle(panel).transform;
-      const a = animate(panel, [{ transform: from === 'none' ? 'none' : from }, { transform: 'translateY(100%)' }], { duration: 220, easing: EASE_IN, fill: 'forwards' });
+      const opacity = getComputedStyle(panel).opacity;
+      panel.getAnimations().forEach((x) => x.cancel());
+      const a = floating()
+        ? animate(panel, [{ opacity, transform: from }, { opacity: 0, transform: 'translateY(12px) scale(.97)' }], { duration: 160, easing: EASE_IN, fill: 'forwards' })
+        : animate(panel, [{ transform: from }, { transform: 'translateY(100%)' }], { duration: 240, easing: EASE_IN, fill: 'forwards' });
       afterAnimation(a, gone, 400);
     },
   };
@@ -60,9 +65,19 @@ export function presentSheet(
     if (e.target === dialog) handle.close();
   });
   dragToDismiss(panel, () => handle.close());
-  animate(panel, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: SPRING.duration, easing: SPRING.easing });
+  // A card in the middle of a wide screen fades and settles in place; a sheet at the bottom slides up
+  // and stops without overshooting, which would lift it off the bottom edge.
+  if (floating()) animate(panel, [{ opacity: 0, transform: 'translateY(16px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE_OUT });
+  else animate(panel, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 360, easing: SHEET_IN });
   return handle;
 }
+
+/** Matches main.css: on a wide, tall enough screen the sheet is a card in the middle, not at the bottom. */
+const floatingQuery = matchMedia('(min-width: 640px) and (min-height: 600px)');
+const floating = (): boolean => floatingQuery.matches;
+
+/** A sheet coming up: quick off the mark, settling gently, no overshoot. */
+const SHEET_IN = 'cubic-bezier(.32,.72,0,1)';
 
 /** Swiping the grip or the title down closes the sheet; a short swipe springs back. */
 function dragToDismiss(panel: HTMLElement, close: () => void): void {

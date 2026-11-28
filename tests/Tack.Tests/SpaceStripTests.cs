@@ -32,6 +32,7 @@ internal static class SpaceStripTests
     {
         yield return ("space pills on screen: only Main, no strip at all; a second space, a strip of pills; not over Settings", Golden);
         yield return ("space pills on screen: 24 px, fully rounded, 6 px apart, no dots; + a round pill of its own, always in sight", Shape);
+        yield return ("space pills on screen: while they don't all fit, a chevron beside + lists All and every space, the one on show ticked; a pick shows it", ListsAll);
         yield return ("space pills on screen: the space on show is the one filled with the accent, its name in the accent's text colour", Filled);
         yield return ("space pills on screen: a radio group named Spaces, each pill its space's name and Alt key; one tab stop", Semantics);
         yield return ("space pills on screen: arrows, Home and End move along and show the space they land on", Keys);
@@ -173,6 +174,40 @@ internal static class SpaceStripTests
         var plusNow = Bounds(plus, panel.Chrome);
         Check.True(plusNow.Right <= panel.Chrome.ActualWidth && plusNow.Left > Bounds(panel.StripScroller, panel.Chrome).Right - 0.5, "+ stays in sight after them");
         Check.True(panel.StripScroller.OpacityMask != null, "fading at the edge with more beyond");
+        Check.Equal(0, errors.Count, "no error\n" + string.Join("\n", errors));
+    });
+
+    private static void ListsAll() => Ui.Run(errors =>
+    {
+        using var shell = new Shell(seed: Spaces);
+        var panel = shell.Panel;
+        panel.UpdateLayout();
+        Check.Equal(Visibility.Collapsed, panel.StripListButton.Visibility, "no chevron while every pill fits");
+
+        var added = Enumerable.Range(0, 12).Select(i => shell.Ws.AddSpace($"Project {i}").Id).ToList();
+        Ui.Pump();
+        panel.UpdateLayout();
+        Check.Equal(Visibility.Visible, panel.StripListButton.Visibility, "a chevron once they don't");
+        var plus = Bounds(panel.NewSpaceButton, panel.Chrome);
+        Check.True(plus.Right <= panel.Chrome.ActualWidth, "+ still in sight beside it");
+
+        var items = panel.StripListMenu().Items.OfType<MenuItem>().ToList();
+        Check.Equal(1 + 1 + 3 + 12, items.Count, "All, Main, three spaces and twelve more");
+        Check.Equal(1, items.Count(m => m.IsChecked), "one ticked");
+        Check.True(items.All(m => m.IsEnabled), "each one can be picked, the one on show too");
+        var last = items[^1];
+        last.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Ui.Pump();
+        panel.UpdateLayout();
+        Check.Equal(added[^1], shell.Ws.Settings.SpaceOnShow, "a pick shows that space");
+        Check.True(shell.Pill("Project 11").IsChecked == true, "and its pill is the one filled");
+        Check.True(Bounds(shell.Pill("Project 11"), panel.StripScroller).Right <= panel.StripScroller.ActualWidth + 0.5, "scrolled into sight");
+        Check.True(panel.StripListMenu().Items.OfType<MenuItem>().Single(m => m.IsChecked).Header is TextBlock { Text: "Project 11" }, "ticked in the menu");
+
+        foreach (var id in added) shell.Ws.DeleteSpace(id);
+        Ui.Pump();
+        panel.UpdateLayout();
+        Check.Equal(Visibility.Collapsed, panel.StripListButton.Visibility, "gone once they fit again");
         Check.Equal(0, errors.Count, "no error\n" + string.Join("\n", errors));
     });
 

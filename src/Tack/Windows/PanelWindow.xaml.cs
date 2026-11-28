@@ -761,6 +761,10 @@ public partial class PanelWindow : Window, IFadingWindow, INotesHost, Drop.IUndo
     /// <summary>The strip fades out at an edge with more spaces beyond it, so it's plain there's more.</summary>
     private void UpdateStripFade()
     {
+        // The chevron shows while the pills wouldn't all fit without it (the room it takes counts as theirs).
+        double room = StripScroller.ViewportWidth + (StripListButton.IsVisible ? StripListButton.ActualWidth + StripListButton.Margin.Left : 0);
+        var list = StripScroller.ExtentWidth > room + 0.5 ? Visibility.Visible : Visibility.Collapsed;
+        if (StripListButton.Visibility != list) StripListButton.Visibility = list;
         double width = StripScroller.ActualWidth;
         bool left = StripScroller.HorizontalOffset > 0.5;
         bool right = StripScroller.HorizontalOffset < StripScroller.ScrollableWidth - 0.5;
@@ -780,6 +784,32 @@ public partial class PanelWindow : Window, IFadingWindow, INotesHost, Drop.IUndo
     }
 
     private void StripScroller_ScrollChanged(object sender, ScrollChangedEventArgs e) => UpdateStripFade();
+
+    /// <summary>The chevron beside +: All and every space in a menu, the one on show ticked. A pick shows it (and scrolls the strip to it).</summary>
+    private void StripList_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = StripListMenu();
+        menu.Opened += (_, _) => menu.Items.OfType<MenuItem>().FirstOrDefault(m => m.IsChecked)?.Focus();
+        menu.IsOpen = true;
+    }
+
+    internal ContextMenu StripListMenu()
+    {
+        var menu = new ContextMenu { PlacementTarget = StripListButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        AutomationProperties.SetName(menu, "Spaces");
+        var all = new MenuItem { Header = "All", IsChecked = _view.Shown == SpaceView.All };
+        all.Click += (_, _) => PickFromList(SpaceView.All);
+        menu.Items.Add(all);
+        menu.Items.Add(new Separator());
+        SpaceMenu.Fill(menu.Items, _view.Tabs, _view.Shown, PickFromList, tickCurrent: true);
+        return menu;
+    }
+
+    private void PickFromList(string id)
+    {
+        ShowSpace(id);
+        FocusDefault();
+    }
 
     /// <summary>The mouse wheel scrolls the strip sideways (it has nothing to scroll up and down).</summary>
     private void StripScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)

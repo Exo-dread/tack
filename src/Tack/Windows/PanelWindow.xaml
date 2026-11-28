@@ -248,7 +248,7 @@
 
             <!-- ============ Spaces strip: only once a second space exists ============ -->
             <!-- A row of pills that scrolls sideways (the wheel too) and fades at an edge with more beyond it;
-                 + stays in sight at the end. Room around the pills for their focus rings, which the scroller clips. -->
+                 + stays in sight at the end, and while they don't all fit, a chevron lists them all. Room around the pills for their focus rings, which the scroller clips. -->
             <Grid x:Name="Strip" Grid.Row="1" Height="32" Margin="13,0,13,4" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -261,6 +261,10 @@
                                   PreviewKeyDown="StripTabs_PreviewKeyDown" />
                 </ScrollViewer>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,3,0">
+                    <!-- Only while the pills don't all fit: every space in a menu, so none is out of reach. -->
+                    <Button x:Name="StripListButton" Style="{StaticResource SpaceButton}" Width="24" Padding="0" Margin="3,0,0,0"
+                            FontFamily="{StaticResource IconFont}" FontWeight="Normal" FontSize="10" Visibility="Collapsed"
+                            Content="&#xE70D;" Click="StripList_Click" ToolTip="All spaces" AutomationProperties.Name="All spaces" />
                     <Button x:Name="NewSpaceButton" Style="{StaticResource SpaceButton}" Width="24" Padding="0" Margin="3,0,0,0"
                             FontFamily="{StaticResource IconFont}" FontWeight="Normal" FontSize="10"
                             Content="&#xE710;" Click="NewSpace_Click" ToolTip="New space" AutomationProperties.Name="New space" />
