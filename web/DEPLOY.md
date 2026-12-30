@@ -35,7 +35,8 @@ for a public repository.
 
 The Cloudflare token reaches only `deploy`, which runs none of the repository's code: it checks out
 just [`.github/cloudflare`](../.github/cloudflare), where wrangler is pinned and locked (exact
-versions and integrity hashes), and installs it without install scripts. A compromised npm package
+versions and integrity hashes), and installs it without install scripts or the npm cache the other
+jobs use. A compromised npm package
 published later can't slip into a deploy, and a branch's build can't tamper with the job that
 holds the token. To update wrangler: change the version in `.github/cloudflare/package.json`, then
 `npm install --package-lock-only --ignore-scripts` there.
