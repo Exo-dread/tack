@@ -15,6 +15,8 @@ import { retryAfterMs, SyncError, type FolderEntry, type SyncFolder } from './en
  */
 
 const GRAPH = 'https://graph.microsoft.com/v1.0';
+/** The one place the access token goes (CLAUDE.md, Tokens). */
+const GRAPH_ORIGIN = 'https://graph.microsoft.com';
 const TIMEOUT = 30_000;
 const DEVICES = 'devices';
 const MARKER = 'tack-sync.json';
@@ -180,6 +182,8 @@ export class OneDriveFolder implements SyncFolder {
 
   /** A Graph request with the token, turning every failure into a SyncError the scheduler understands. */
   private async request(url: string, init: RequestInit = {}): Promise<Response> {
+    // The next page of a listing comes as an address in Microsoft's answer: anywhere but Graph gets no token.
+    if (originOf(url) !== GRAPH_ORIGIN) throw new SyncError('server', 'OneDrive gave an address outside Microsoft Graph');
     for (let attempt = 0; ; attempt++) {
       const token = await this.token(attempt > 0);
       let response: Response;
@@ -196,6 +200,15 @@ export class OneDriveFolder implements SyncFolder {
       if (response.status === 401 && attempt === 0) continue; // token expired early: once more with a new one
       throw await graphError(response);
     }
+  }
+}
+
+/** A web address's origin ('' if it isn't one). */
+function originOf(url: string): string {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return '';
   }
 }
 
