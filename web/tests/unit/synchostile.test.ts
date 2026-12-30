@@ -7,7 +7,7 @@ import { wellFormed } from '../../src/model/text';
 import { Workspace } from '../../src/model/workspace';
 import { MAX_PASTE_LINES, MAX_SPACES_LISTED } from '../../src/model/limits';
 import { listed, MAIN } from '../../src/model/spaces';
-import { deadTask, DeviceFileError, fileName, makeDeviceFile, MAX_FILE_BYTES, MAX_NOTE_TEXT, MAX_RECORDS, MAX_SEEN, MAX_TAKEN, MAX_TASK_TEXT, MAX_TRICKLE, parseDeviceFile, serializeDeviceFile, trimSeen } from '../../src/sync/devicefile';
+import { deadTask, DeviceFileError, fileName, makeDeviceFile, MAX_FILE_BYTES, MAX_NOTE_TEXT, MAX_RECORDS, MAX_SEEN, MAX_TAKEN, MAX_TAKEN_BYTES, MAX_TASK_TEXT, MAX_TRICKLE, MAX_TRICKLE_BYTES, parseDeviceFile, serializeDeviceFile, trimSeen } from '../../src/sync/devicefile';
 import { emptyMeta, seenBy, SyncEngine, takeIn } from '../../src/sync/engine';
 import { GoogleDriveFolder } from '../../src/sync/googledrive';
 import { FakeGoogleDrive } from '../fakes/google';
@@ -272,6 +272,205 @@ describe('L8: a clock that ran far ahead', () => {
     ws.merge({ tasks: [{ id: 'f', text: 'from the future', created: '2028-10-21T09:00:00Z', completed: null, order: 'V', deleted: false, space: '', clk: { text: encode(NOW + 730 * DAY, 0, 'aaaa1111'), completed: ZERO, order: ZERO, deleted: ZERO, space: ZERO } }], sheets: [], focus: { id: null, clk: ZERO } }, 'storage');
     const written = ws.hlc.now();
     expect(() => parseDeviceFile(serializeDeviceFile(makeDeviceFile(ws.toData(), { device: 'aaaa1111', name: 'a', app: 'a', written, seen: {} })), 'aaaa1111', NOW)).not.toThrow();
+  });
+});
+
+/*
+ * The third audit (21 December 2026).
+ */
+
+describe('M1 (third audit): a file dated as far ahead as clocks go', () => {
+  /** Ann adopts a clock at the very edge of the window; Bob, two minutes behind, doesn't accept it yet. */
+  async function edge() {
+    const w = world('ann', 'bob');
+    const [ann, bob] = w.devices as [Device, Device];
+    bob.skew = -2 * 60_000;
+    ann.ws.addTask('before');
+    await settle(w.devices);
+    putFile(w.cloud, 'mmmm0001.json', craft('mmmm0001', w.clock.now + MAX_AHEAD_MS - 1000));
+    await ann.sync();
+    ann.ws.addTask('written after');
+    await ann.sync();
+    return { ...w, ann, bob };
+  }
+
+  it("can't hide an honest device's changes from one whose clock is a little behind", async () => {
+    const { cloud, ann, bob, tick } = await edge();
+    const first = await bob.sync();
+    expect(first.problems).toContainEqual({ device: ann.id, reason: 'ahead' });
+    expect(visible(bob.ws).open).not.toContain('written after');
+    // The bad file goes, and Ann has nothing new to say: her file stays exactly as it is.
+    cloud.files.delete('mmmm0001.json');
+    tick(2 * 60_000);
+    const then = await bob.sync();
+    expect(then.problems).toEqual([]);
+    expect(visible(bob.ws).open).toContain('written after');
+    // And what Bob does next wins over what he has now seen, on both.
+    const t = bob.ws.open.find((x) => x.text === 'written after')!;
+    bob.ws.editTask(t.id, 'edited by bob');
+    await settle([bob, ann]);
+    expect(visible(ann.ws).open).toContain('edited by bob');
+    expect(records(ann.ws)).toEqual(records(bob.ws));
+  });
+
+  it("isn't fetched again before this device's clock gets there", async () => {
+    const { ann, bob, tick } = await edge();
+    await bob.sync();
+    const reads = () => bob.view.reads.get(`${ann.id}.json`);
+    const before = reads();
+    tick(30_000);
+    const r = await bob.sync();
+    expect(r.problems).toContainEqual({ device: ann.id, reason: 'ahead' }); // still said, not read again
+    expect(reads()).toBe(before);
+    tick(90_000);
+    await bob.sync();
+    expect(reads()).toBe(before! + 1);
+    await bob.sync();
+    expect(reads()).toBe(before! + 1);
+  });
+
+  it('is read again after an update, by a device where an older version had set it aside for good', async () => {
+    const { ann, bob, tick } = await edge();
+    await bob.sync();
+    // As versions before this noted it.
+    const name = `${ann.id}.json`;
+    bob.saved.files[name] = { ...bob.saved.files[name]!, problem: 'unreadable', reader: 2 };
+    delete bob.saved.files[name]!.due;
+    tick(5 * 60_000);
+    await bob.sync();
+    expect(visible(bob.ws).open).toContain('written after');
+  });
+
+  it('a clock no device will ever reach stays set aside, and is read once', async () => {
+    const { cloud, devices, tick } = world('desk');
+    const [desk] = devices as [Device];
+    cloud.put('mmmm0001.json', JSON.stringify(craft('mmmm0001', NOW, { written: 'zzzzzzzzz.zzzz.mmmm0001' })));
+    for (let i = 0; i < 5; i++) {
+      const r = await desk.sync();
+      expect(r.problems).toEqual([{ device: 'mmmm0001', reason: 'ahead' }]);
+      tick(30 * DAY);
+    }
+    expect(desk.view.reads.get('mmmm0001.json')).toBe(1);
+  });
+
+  it('a change you make always wins over one taken in, right up to the edge (a clock a year fast is 365 days ahead)', async () => {
+    for (const ahead of [364 * DAY, 365 * DAY - 1, 365 * DAY + 60_000, MAX_AHEAD_MS - 1000]) {
+      const { cloud, clock, devices } = world('ann', 'bob');
+      const [ann, bob] = devices as [Device, Device];
+      putFile(cloud, 'mmmm0001.json', craft('mmmm0001', clock.now + ahead));
+      await settle(devices);
+      const t = ann.ws.open.find((x) => x.id === 'tmmmm0001')!;
+      ann.ws.deleteTask(t.id);
+      await settle(devices);
+      expect(visible(ann.ws).open).toEqual([]);
+      expect(visible(bob.ws).open).toEqual([]);
+    }
+  });
+});
+
+describe('M2 (third audit): files of long notes that would fill a device', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text).length;
+  /** A file of `n` notes of `size` characters each. */
+  const notes = (device: string, now: number, n: number, size: number) => {
+    const at = encode(now, 0, device);
+    return craft(device, now, {
+      sheets: Array.from({ length: n }, (_, i) => ({ id: `${device}n${i}`, text: 'x'.repeat(size), updated: '2026-10-21T09:00:00.000Z', order: 'V', deleted: false, clk: { text: at, order: at, deleted: ZERO } })),
+    });
+  };
+  const own = (cloud: Cloud, d: Device) => cloud.files.get(`${d.id}.json`)!.text;
+
+  it('are set aside, so this device goes on writing its own file', async () => {
+    const { cloud, clock, devices } = world('phone', 'desk');
+    const [phone, desk] = devices as [Device, Device];
+    phone.ws.addTask('from the phone');
+    await phone.sync();
+    putFile(cloud, 'mmmm0001.json', notes('mmmm0001', clock.now, 12, MAX_NOTE_TEXT));
+    putFile(cloud, 'mmmm0002.json', notes('mmmm0002', clock.now, 12, MAX_NOTE_TEXT));
+    const r = await desk.sync();
+    expect(r.problems).toEqual([{ device: 'mmmm0002', reason: 'full' }]);
+    expect(r.wrote).toBe(true);
+    expect(bytes(own(cloud, desk))).toBeLessThan(MAX_TAKEN_BYTES);
+    // Each device's edits still reach the other, with the bad files there and once they're gone.
+    desk.ws.addTask('from the desk');
+    await settle(devices);
+    expect(visible(phone.ws).open.sort()).toEqual(['from the desk', 'from the phone', 'from mmmm0001'].sort());
+    cloud.files.delete('mmmm0001.json');
+    cloud.files.delete('mmmm0002.json');
+    desk.ws.addTask('later');
+    await settle(devices);
+    expect(visible(phone.ws).open).toContain('later');
+    expect(records(phone.ws)).toEqual(records(desk.ws));
+  });
+
+  it('are measured as this device would write them: thousands of small tasks weigh as much as a few long notes', async () => {
+    const { cloud, clock, devices } = world('desk');
+    const [desk] = devices as [Device];
+    // 30,000 tasks in each of two files: far within every limit on records, about 16 MB each once written here.
+    const at = encode(clock.now, 0, 'x');
+    const small = (device: string) => craft(device, clock.now, { tasks: Array.from({ length: 30_000 }, (_, i) => ({ id: `${device}${i}`, text: 'a'.repeat(300), created: '', completed: null, order: 'V', deleted: false, clk: { text: at, completed: ZERO, order: ZERO, deleted: ZERO } })) });
+    putFile(cloud, 'mmmm0001.json', small('mmmm0001'));
+    putFile(cloud, 'mmmm0002.json', small('mmmm0002'));
+    const r = await desk.sync();
+    expect(r.problems).toEqual([{ device: 'mmmm0002', reason: 'full' }]);
+    expect(r.wrote).toBe(true);
+    expect(desk.ws.tasks.size).toBe(30_000);
+  }, 20_000);
+
+  it('leave room for a peer’s everyday edits, and for what makes this device’s file smaller', async () => {
+    const { cloud, clock, devices, tick } = world('phone', 'desk');
+    const [phone, desk] = devices as [Device, Device];
+    putFile(cloud, 'mmmm0001.json', notes('mmmm0001', clock.now, 17, MAX_NOTE_TEXT));
+    await settle(devices);
+    tick();
+    // 17.2 MB on both: a note of 150 KB on top is an everyday edit...
+    phone.ws.addSheet('y'.repeat(150_000));
+    phone.ws.addTask('groceries');
+    await phone.sync();
+    expect((await desk.sync()).problems).toEqual([]);
+    expect(visible(desk.ws).open).toContain('groceries');
+    // ...and deleting the notes that filled them is always taken.
+    tick();
+    for (const s of phone.ws.sheetList.filter((x) => x.text.startsWith('xxx'))) phone.ws.deleteSheet(s.id);
+    await settle(devices);
+    expect(bytes(own(cloud, desk))).toBeLessThan(200_000);
+    expect(records(phone.ws)).toEqual(records(desk.ws));
+  });
+
+  it('are taken in anyway when you ask, up to what a file may carry', async () => {
+    const { cloud, clock, devices } = world('desk');
+    const [desk] = devices as [Device];
+    putFile(cloud, 'mmmm0001.json', notes('mmmm0001', clock.now, 19, MAX_NOTE_TEXT));
+    expect((await desk.sync()).problems).toEqual([{ device: 'mmmm0001', reason: 'full' }]);
+    takeIn(desk.saved, 'mmmm0001');
+    const r = await desk.sync();
+    expect(r.problems).toEqual([]);
+    expect(r.wrote).toBe(true);
+    expect(bytes(own(cloud, desk))).toBeLessThanOrEqual(MAX_FILE_BYTES);
+    // Another as big doesn't fit whatever you ask.
+    putFile(cloud, 'mmmm0002.json', notes('mmmm0002', clock.now, 3, MAX_NOTE_TEXT));
+    expect((await desk.sync()).problems).toEqual([{ device: 'mmmm0002', reason: 'full' }]);
+    takeIn(desk.saved, 'mmmm0002');
+    expect((await desk.sync()).problems).toEqual([{ device: 'mmmm0002', reason: 'full' }]);
+    desk.ws.addTask('still syncing');
+    expect((await desk.sync()).wrote).toBe(true);
+  });
+
+  it('count the copy kept of a note changed on both sides', async () => {
+    const { cloud, clock, devices, tick } = world('phone', 'desk');
+    const [phone, desk] = devices as [Device, Device];
+    putFile(cloud, 'mmmm0001.json', notes('mmmm0001', clock.now, 16, MAX_NOTE_TEXT));
+    const sheet = phone.ws.addSheet('short');
+    await settle(devices);
+    tick();
+    // 16.8 MB each. Both write a megabyte into the same note: the copy kept beside it would be a second.
+    phone.ws.editSheet(sheet.id, 'p'.repeat(900_000));
+    tick();
+    desk.ws.editSheet(sheet.id, 'd'.repeat(900_000));
+    await phone.sync();
+    const r = await desk.sync();
+    expect(r.problems).toEqual([]);
+    expect(bytes(own(cloud, desk))).toBeLessThan(MAX_FILE_BYTES);
+    expect(MAX_TRICKLE_BYTES).toBeLessThan(900_000);
   });
 });
 

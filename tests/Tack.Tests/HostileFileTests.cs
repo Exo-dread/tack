@@ -59,6 +59,12 @@ internal static class HostileFileTests
         yield return ("final pass, L1: a file sized between two PCs' totals can be taken in anyway, which heals the split", TakeInAnyway);
         yield return ("final pass, L1: a request to take a file in is for the version set aside, and never past what a file may carry", TakeInBounded);
         yield return ("final pass, L2: a PC taking back its own file knows again what it had seen: an old device's older note text isn't kept as a copy", AdoptKnowsSeen);
+        yield return ("third audit, M1: a file dated as far ahead as clocks go can't hide an honest device's changes from one a little behind", AheadCantHide);
+        yield return ("third audit, M1: such a file isn't read again before this PC's clock gets there, and is after an update", AheadReadInTime);
+        yield return ("third audit, M1: a change you make always wins over one taken in, right up to the edge", OwnChangeWins);
+        yield return ("third audit, M2: files of long notes that would fill this PC are set aside, its own file stays readable", WeightBudget);
+        yield return ("third audit, M2: a peer's everyday edits, and what makes this PC's file smaller, are always taken", WeightTrickle);
+        yield return ("third audit, M2: a heavy file can be taken in anyway, up to what a file may carry", WeightAnyway);
         yield return ("second audit, L1: imports no more than a device can pass on", ImportLimits);
         yield return ("second audit, L1: imports skip text longer than any device reads", ImportLongText);
         yield return ("second audit, L2: imported dates are kept only as every device reads them", ImportDates);
@@ -1753,6 +1759,213 @@ internal static class HostileFileTests
         Check.Equal("AAAAold1,zzzzphon", string.Join(",", result.Merged), "both other files merged, the old one first");
         Check.Equal("Notes v2", string.Join("|", pc.Sheets.Select(s => s.Text).Where(t => t.Length > 0)), "and no copy of the older text");
         Check.True(pcMeta.Seen.ContainsKey("zzzzphon"), "what it had seen is known again");
+    }
+
+    // ---------------------------------------------------------------- third audit (21 December 2026)
+
+    /// <summary>Ann adopts a clock at the very edge of the window; Bob, two minutes behind, doesn't accept it yet.</summary>
+    private static (Folder Folder, Workspace Ann, SyncMeta AnnMeta, Workspace Bob, SyncMeta BobMeta) Edge()
+    {
+        _bobsClock = Behind;
+        var folder = new Folder();
+        var (ann, annMeta) = Device("annn0001");
+        var (bob, bobMeta) = Device("bobb0001", () => _bobsClock);
+        ann.AddTask("before");
+        for (int i = 0; i < 2; i++)
+        {
+            Cycle(ann, folder, annMeta);
+            Cycle(bob, folder, bobMeta, Behind);
+        }
+        folder.Put("mmmm0001.json", Craft("mmmm0001", Now + Stamp.MaxAheadMs - 1000, text: "bad"));
+        Cycle(ann, folder, annMeta);
+        ann.AddTask("written after");
+        Cycle(ann, folder, annMeta);
+        return (folder, ann, annMeta, bob, bobMeta);
+    }
+
+    private const long Minute = 60_000;
+    private static readonly long Behind = Now - 2 * Minute;
+    private static long _bobsClock;
+
+    private static bool Has(Workspace ws, string text) => ws.Open.Any(t => t.Text == text);
+
+    private static void AheadCantHide()
+    {
+        var (folder, ann, annMeta, bob, bobMeta) = Edge();
+        var first = Cycle(bob, folder, bobMeta, Behind);
+        Check.True(first.Problems.Contains(("annn0001", DeviceFileProblem.Ahead)), "not yet");
+        Check.True(!Has(bob, "written after"), "so it hasn't arrived");
+        Check.True(first.Due > Behind && first.Due <= Now, "and the cycle says when it will");
+        Check.Equal<TimeSpan?>(TimeSpan.FromMilliseconds(first.Due!.Value - Behind), Tack.Services.FolderSync.DueIn(first.Due, Behind), "one more cycle then");
+        Check.Equal<TimeSpan?>(null, Tack.Services.FolderSync.DueIn(Now + 400 * Day, Now), "none for a clock that's plainly wrong");
+        Check.Equal<TimeSpan?>(null, Tack.Services.FolderSync.DueIn(null, Now), "nor for nothing");
+        // The bad file goes, and Ann has nothing new to say: her file stays exactly as it is.
+        folder.Files.Remove("mmmm0001.json");
+        _bobsClock = Now;
+        var then = Cycle(bob, folder, bobMeta, Now);
+        Check.Equal(0, then.Problems.Count, "nothing's wrong any more");
+        Check.Equal<long?>(null, then.Due, "nor waited for");
+        Check.True(Has(bob, "written after"), "it arrived");
+        // And what Bob does next wins over what he has now seen, on both.
+        bob.Open.First(t => t.Text == "written after").Text = "edited by bob";
+        for (int i = 0; i < 2; i++)
+        {
+            Cycle(bob, folder, bobMeta, Now);
+            Cycle(ann, folder, annMeta);
+        }
+        Check.True(Has(ann, "edited by bob"), "Bob's edit wins");
+        Check.Data(Sorted(ann.ToData()), Sorted(bob.ToData()), "both the same");
+    }
+
+    private static void AheadReadInTime()
+    {
+        var (folder, _, _, bob, bobMeta) = Edge();
+        Cycle(bob, folder, bobMeta, Behind);
+        int Reads() => folder.Reads.GetValueOrDefault("annn0001.json");
+        int before = Reads();
+        Check.True(Cycle(bob, folder, bobMeta, Behind + Minute / 2).Problems.Contains(("annn0001", DeviceFileProblem.Ahead)), "still said");
+        Check.Equal(before, Reads(), "not read again");
+        Cycle(bob, folder, bobMeta, Now);
+        Cycle(bob, folder, bobMeta, Now);
+        Check.Equal(before + 1, Reads(), "read once when it's time");
+
+        // sync.json says so too, and an older version's note of such a file ("unreadable") is read once more.
+        (folder, _, _, bob, bobMeta) = Edge();
+        Cycle(bob, folder, bobMeta, Behind);
+        var back = JsonSerializer.Deserialize(JsonSerializer.Serialize(bobMeta, SyncJsonContext.Default.SyncMeta), SyncJsonContext.Default.SyncMeta)!;
+        Check.Equal(bobMeta.Files["annn0001.json"], back.Files["annn0001.json"], "read back from sync.json");
+        Check.True(back.Files["annn0001.json"] is { Problem: "ahead", Due: not null }, "with when");
+        back.Files["annn0001.json"] = back.Files["annn0001.json"] with { Problem = "unreadable", Reader = 2, Due = null };
+        Cycle(bob, folder, back, Now + 5 * Minute);
+        Check.True(Has(bob, "written after"), "healed by the update");
+
+        // A clock no device will ever reach stays set aside, and is read once.
+        var far = new Folder();
+        far.Put("mmmm0001.json", Craft("mmmm0001", Now, text: "x").Replace(Stamp.Encode(Now, 1, "mmmm0001"), "zzzzzzzzz.zzzz.mmmm0001"));
+        var (desk, deskMeta) = Device("desk0001");
+        for (int i = 0; i < 5; i++)
+            Check.True(Cycle(desk, far, deskMeta, Now + i * 30 * Day).Problems.SequenceEqual([("mmmm0001", DeviceFileProblem.Ahead)]), "set aside");
+        Check.Equal(1, far.Reads.GetValueOrDefault("mmmm0001.json"), "read once");
+    }
+
+    private static void OwnChangeWins()
+    {
+        foreach (long ahead in new[] { 364 * Day, 365 * Day - 1, 365 * Day + Minute, Stamp.MaxAheadMs - 1000 })
+        {
+            var folder = new Folder();
+            var (ann, annMeta) = Device("annn0001");
+            var (bob, bobMeta) = Device("bobb0001");
+            void Settle()
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    Cycle(ann, folder, annMeta);
+                    Cycle(bob, folder, bobMeta);
+                }
+            }
+            folder.Put("mmmm0001.json", Craft("mmmm0001", Now + ahead, text: "bad"));
+            Settle();
+            ann.Delete(ann.Open.First(t => t.Text == "bad"));
+            Settle();
+            Check.True(!Has(ann, "bad") && !Has(bob, "bad"), $"deleted stays deleted ({ahead / Day} days)");
+        }
+    }
+
+    /// <summary>A file of notes of <paramref name="size"/> characters each.</summary>
+    private static string LongNotes(string device, int count, int size)
+    {
+        string at = Stamp.Encode(Now, 0, device), text = new('x', size);
+        var sheets = Enumerable.Range(0, count).Select(i => $"{{\"id\":\"{device}n{i}\",\"text\":\"{text}\",\"updated\":\"2026-10-21T09:00:00.000Z\",\"order\":\"V\",\"deleted\":false,"
+            + $"\"clk\":{{\"text\":\"{at}\",\"order\":\"{at}\",\"deleted\":\"{Stamp.Zero}\"}}}}");
+        return Craft(device, Now, text: "from " + device).Replace("\"sheets\":[]", $"\"sheets\":[{string.Join(',', sheets)}]");
+    }
+
+    private static void WeightBudget()
+    {
+        var folder = new Folder();
+        var (phone, phoneMeta) = Device("phon0001");
+        var (desk, deskMeta) = Device("desk0001");
+        phone.AddTask("from the phone");
+        Cycle(phone, folder, phoneMeta);
+        folder.Put("mmmm0001.json", LongNotes("mmmm0001", 12, DeviceFile.MaxNoteText));
+        folder.Put("mmmm0002.json", LongNotes("mmmm0002", 12, DeviceFile.MaxNoteText));
+        var result = Cycle(desk, folder, deskMeta);
+        Check.True(result.Problems.SequenceEqual([("mmmm0002", DeviceFileProblem.Full)]), "the second is set aside");
+        Check.True(result.Wrote, "this PC's own file is written");
+        Check.True(folder.Files["desk0001.json"].Bytes.Length < DeviceFile.MaxTakenBytes, "with room to spare");
+        desk.AddTask("from the desk");
+        void Settle()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                Cycle(phone, folder, phoneMeta);
+                Cycle(desk, folder, deskMeta);
+            }
+        }
+        Settle();
+        Check.True(Has(phone, "from the desk") && Has(desk, "from the phone"), "edits still arrive both ways");
+        folder.Files.Remove("mmmm0001.json");
+        folder.Files.Remove("mmmm0002.json");
+        desk.AddTask("later");
+        Settle();
+        Check.True(Has(phone, "later"), "and once the bad files are gone");
+        Check.Data(Sorted(phone.ToData()), Sorted(desk.ToData()), "both the same");
+
+        // Thousands of small tasks weigh as much as a few long notes: far within every limit on records.
+        var tasks = new Folder();
+        string at = Stamp.Encode(Now, 0, "x");
+        string Small(string device) => Craft(device, Now, "", tasksJson: "[" + string.Join(',', Enumerable.Range(0, 30_000).Select(i =>
+            $"{{\"id\":\"{device}{i}\",\"text\":\"{new string('a', 300)}\",\"created\":\"\",\"completed\":null,\"order\":\"V\",\"deleted\":false,\"clk\":{{\"text\":\"{at}\",\"completed\":\"{Stamp.Zero}\",\"order\":\"{Stamp.Zero}\",\"deleted\":\"{Stamp.Zero}\"}}}}")) + "]");
+        tasks.Put("mmmm0001.json", Small("mmmm0001"));
+        tasks.Put("mmmm0002.json", Small("mmmm0002"));
+        var (pc, pcMeta) = Device("pcpc0001");
+        var small = Cycle(pc, tasks, pcMeta);
+        Check.True(small.Problems.SequenceEqual([("mmmm0002", DeviceFileProblem.Full)]) && small.Wrote, "measured as this PC writes them");
+    }
+
+    private static void WeightTrickle()
+    {
+        var folder = new Folder();
+        var (phone, phoneMeta) = Device("phon0001");
+        var (desk, deskMeta) = Device("desk0001");
+        folder.Put("mmmm0001.json", LongNotes("mmmm0001", 17, DeviceFile.MaxNoteText));
+        for (int i = 0; i < 2; i++)
+        {
+            Cycle(phone, folder, phoneMeta);
+            Cycle(desk, folder, deskMeta);
+        }
+        phone.AddSheet(text: new string('y', 150_000));
+        phone.AddTask("groceries");
+        Cycle(phone, folder, phoneMeta);
+        Check.Equal(0, Cycle(desk, folder, deskMeta).Problems.Count, "an everyday edit is taken");
+        Check.True(Has(desk, "groceries"), "and arrives");
+        foreach (var s in phone.Sheets.Where(s => s.Text.StartsWith("xxx", StringComparison.Ordinal)).ToList()) phone.DeleteSheet(s);
+        for (int i = 0; i < 2; i++)
+        {
+            Cycle(phone, folder, phoneMeta);
+            Check.Equal(0, Cycle(desk, folder, deskMeta).Problems.Count, "what makes the file smaller is always taken");
+        }
+        Check.True(folder.Files["desk0001.json"].Bytes.Length < 200_000, "deleting the notes empties it again");
+    }
+
+    private static void WeightAnyway()
+    {
+        var folder = new Folder();
+        var (desk, deskMeta) = Device("desk0001");
+        folder.Put("mmmm0001.json", LongNotes("mmmm0001", 19, DeviceFile.MaxNoteText));
+        Check.True(Cycle(desk, folder, deskMeta).Problems.SequenceEqual([("mmmm0001", DeviceFileProblem.Full)]), "too much at once");
+        Check.True(SyncEngine.TakeIn(deskMeta, "mmmm0001"), "asked");
+        var result = Cycle(desk, folder, deskMeta);
+        Check.True(result.Problems.Count == 0 && result.Wrote, "taken in, and passed on");
+        Check.True(folder.Files["desk0001.json"].Bytes.Length <= DeviceFile.MaxBytes, "in a file every device takes");
+        folder.Put("mmmm0002.json", LongNotes("mmmm0002", 3, DeviceFile.MaxNoteText));
+        for (int i = 0; i < 2; i++)
+        {
+            Check.True(Cycle(desk, folder, deskMeta).Problems.SequenceEqual([("mmmm0002", DeviceFileProblem.Full)]), "another doesn't fit, whatever you ask");
+            SyncEngine.TakeIn(deskMeta, "mmmm0002");
+        }
+        desk.AddTask("still syncing");
+        Check.True(Cycle(desk, folder, deskMeta).Wrote, "and this PC goes on syncing");
     }
 
     private static WorkspaceData Sorted(WorkspaceData d) => d with

@@ -83,8 +83,8 @@ The same in both apps (`web/src/sync/engine.ts`, `src/Tack/Sync/SyncEngine.cs`):
 1. List the folder. Read every device file whose content changed since last time (a damaged file,
    one too big to be Tack's, or one from a newer Tack, is reported and set aside; a file that
    fails to download is simply tried again next time; the rest still sync). Each file's entry in
-   the sync state notes the `reader` that read it (2 since spaces): a file read by an older reader
-   is read once more, changed or not, so what that reader dropped is learned after an upgrade.
+   the sync state notes the `reader` that read it (3 now, 2 since spaces): a file read by an older
+   reader is read once more, changed or not, so what that reader dropped is learned after an upgrade.
 2. Check this device's own file is still its own (see "Recovery" below).
 3. Merge each changed file into the workspace, field by field by clock. Every changed file is
    merged, even one this device seems to have had through another device's file already: merges
@@ -174,6 +174,12 @@ list. Both apps apply the same rules (`devicefile.ts`, `engine.ts`, `DeviceFile.
   one; any other date it understands (a day without a time, say) is written out in full, so a task
   finished in an imported file stays finished on every device.
 - **Clocks** more than a year and a day ahead are refused in files and not adopted by clocks.
+  Devices' clocks differ a little, so at the very edge of that window one device can adopt a clock
+  another doesn't accept yet, and write a file the other sets aside. That passes with time: the file
+  is noted as `ahead` with when it can be read (`due`), and is read again then though it hasn't
+  changed (Tack for Windows runs one more cycle for it). Settings says to check the date meanwhile.
+  Adopting less than what's accepted wouldn't do instead: a change taken in but not adopted would
+  win over the next one you make, and a clock set to the wrong year is exactly 365 days ahead.
 - **Ids** such as `constructor` or `toString` are ordinary device ids (Tack Focus never reads
   them from what every JavaScript object inherits).
 - **"Seen" claims** are believed no further than the claiming file's own `written`, and never
@@ -201,11 +207,17 @@ list. Both apps apply the same rules (`devicefile.ts`, `engine.ts`, `DeviceFile.
     time (`MAX_SPACES_LISTED`, `SpaceView.MaxListed`), the one on show always among them, and
     *More spaces* draws as many again.
 
-  A file that adds no records is always taken. A file set aside for this is reported as "full",
+  - **Bytes** (this device's own file, as it would write it with the other's records merged in): the
+    same rule, since a few long notes weigh as much as thousands of tasks. A file adding up to 200 KB
+    (`MAX_TRICKLE_BYTES`) is taken as long as the device's own file then stays within 20 MB
+    (`MAX_FILE_BYTES`); one adding more, only up to 18 MB (`MAX_TAKEN_BYTES`). Anything far from that
+    is taken without measuring.
+
+  A file that adds nothing, or makes the device's own file smaller, is always taken. A file set aside for this is reported as "full",
   and Settings names it: "Tack Focus on Android holds more than this device can take in, so its
   changes aren't arriving here" (Tack for Windows says "this PC"), with **Take it in anyway**
   beside it. That takes the version set aside in on the next cycle, held only to what this
-  device's own file may carry (200,000), not to what it takes in at once; a new version of the
+  device's own file may carry (200,000 records, 20 MB), not to what it takes in at once; a new version of the
   file is judged afresh. Otherwise it's tried again when it changes, and the rest keeps syncing.
   Imports keep to the same 180,000 (below).
 - **Its own file:** a device whose file would be over 20 MB or 200,000 records doesn't write it
@@ -230,9 +242,9 @@ list. Both apps apply the same rules (`devicefile.ts`, `engine.ts`, `DeviceFile.
   then sets aside the first one's whole file too (it now carries the same records): that device's
   changes stop arriving, even on a device holding little, and removing the file doesn't undo it,
   since the first device's own file passes it on. Settings names the device; **Take it in anyway**
-  on the device that set it aside heals it. Likewise, a file of a few notes near the 1,000,000-character
-  limit fits within every per-file cap, but once taken in it can push each device's own file past
-  20 MB, so they stop writing (Settings says so) until those notes are deleted. All of this takes the
+  on the device that set it aside heals it. And while someone keeps writing files dated at the very
+  edge of what clocks accept, a device whose clock is behind another's gets that one's changes late,
+  by as much as their clocks differ. All of this takes the
   same access that already lets someone edit or delete your tasks, which only end-to-end
   encryption would change.
 

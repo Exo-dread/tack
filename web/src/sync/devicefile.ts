@@ -1,6 +1,6 @@
 import { focusRecord, isObject, readFocus, readSheetRecord, readSpaceRecord, readTaskRecord, sheetRecord, spaceRecord, taskRecord } from '../model/file';
-import { isPlausibleStamp, ZERO, type Stamp } from '../model/hlc';
-import { MAX_NOTE_TEXT, MAX_RECORDS, MAX_TAKEN, MAX_TASK_TEXT, MAX_TRICKLE } from '../model/limits';
+import { isPlausibleStamp, isStamp, MAX_AHEAD_MS, stampTime, ZERO, type Stamp } from '../model/hlc';
+import { MAX_FILE_BYTES, MAX_NOTE_TEXT, MAX_RECORDS, MAX_TAKEN, MAX_TAKEN_BYTES, MAX_TASK_TEXT, MAX_TRICKLE, MAX_TRICKLE_BYTES } from '../model/limits';
 import { mergeSheet, mergeSpace, mergeTask } from '../model/merge';
 import { MAX_SPACE_NAME } from '../model/spaces';
 import { wellFormedValues } from '../model/text';
@@ -28,8 +28,6 @@ import type { Focus, Sheet, Space, Task, WorkspaceData } from '../model/types';
 
 export const DEVICE_FORMAT = 'tack-sync-device';
 export const DEVICE_VERSION = 1;
-/** Device files bigger than this can't be Tack's (thousands of tasks are well under 2 MB). */
-export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 /**
  * Limits inside a device file (model/limits.ts), far beyond any real use. A file over them is
  * refused whole (and set aside), and an over-long record is skipped, so a damaged or crafted file
@@ -39,7 +37,7 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
  * more `seen` entries than MAX_SEEN isn't refused: it's marked `seenOver` (see trimSeen).
  */
 export const MAX_SEEN = 1_000;
-export { MAX_NOTE_TEXT, MAX_RECORDS, MAX_SPACE_NAME, MAX_TAKEN, MAX_TASK_TEXT, MAX_TRICKLE };
+export { MAX_FILE_BYTES, MAX_NOTE_TEXT, MAX_RECORDS, MAX_SPACE_NAME, MAX_TAKEN, MAX_TAKEN_BYTES, MAX_TASK_TEXT, MAX_TRICKLE, MAX_TRICKLE_BYTES };
 
 const DEVICE_ID = /^[0-9A-Za-z]{4,32}$/;
 const FILE_NAME = /^([0-9A-Za-z]{4,32})\.json$/;
@@ -132,9 +130,14 @@ export function serializeDeviceFile(file: Record<string, unknown>): string {
 /**
  * Why a device file isn't used. 'full' is never thrown by the reader: the engine sets a file aside
  * so when taking it in would leave this device holding more than it takes from elsewhere.
+ * 'ahead': written further in the future than this device's clock accepts. That passes with time,
+ * so `due` says when (ms): the engine reads the file again then, changed or not.
  */
 export class DeviceFileError extends Error {
-  constructor(readonly reason: 'unreadable' | 'newer' | 'mismatch' | 'full') {
+  constructor(
+    readonly reason: 'unreadable' | 'newer' | 'mismatch' | 'full' | 'ahead',
+    readonly due?: number,
+  ) {
     super(
       reason === 'newer'
         ? 'Written by a newer version of Tack'
@@ -142,7 +145,9 @@ export class DeviceFileError extends Error {
           ? 'Device id does not match the file name'
           : reason === 'full'
             ? 'Holds more than this device takes in'
-            : 'Not a readable Tack device file',
+            : reason === 'ahead'
+              ? 'Written too far in the future'
+              : 'Not a readable Tack device file',
     );
   }
 }
@@ -166,9 +171,12 @@ export function parseDeviceFile(text: string, device: string, now = Date.now()):
   }
   if (doc.version > DEVICE_VERSION) throw new DeviceFileError('newer');
   if (doc.device !== device || !isDeviceId(doc.device)) throw new DeviceFileError('mismatch');
-  if (!isPlausibleStamp(doc.written, now) || !Array.isArray(doc.tasks) || !Array.isArray(doc.sheets)) {
+  if (!isStamp(doc.written) || !Array.isArray(doc.tasks) || !Array.isArray(doc.sheets)) {
     throw new DeviceFileError('unreadable');
   }
+  // Not damaged: an honest device writes one too, after taking in a clock this one, a little behind,
+  // doesn't accept yet.
+  if (!isPlausibleStamp(doc.written, now)) throw new DeviceFileError('ahead', stampTime(doc.written) - MAX_AHEAD_MS);
   const deleted = isObject(doc.deleted) ? doc.deleted : {};
   // Files from before spaces have none (and anything but a list is none).
   const rawSpaces = Array.isArray(doc.spaces) ? doc.spaces : [];

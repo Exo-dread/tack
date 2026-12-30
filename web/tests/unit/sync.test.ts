@@ -48,7 +48,7 @@ describe('the device file', () => {
     expect(reason('{"format":"tack-sync-device",')).toBe('unreadable');
     expect(reason(JSON.stringify({ ...good, version: 2 }))).toBe('newer');
     expect(reason(JSON.stringify(good), 'zzzz9999')).toBe('mismatch');
-    expect(reason(JSON.stringify({ ...good, written: encode(Date.now() + 400 * DAY, 0, 'x') }))).toBe('unreadable');
+    expect(reason(JSON.stringify({ ...good, written: encode(Date.now() + 400 * DAY, 0, 'x') }))).toBe('ahead');
     // Bad records cost only themselves.
     const mixed = { ...good, tasks: [{ id: '../../etc', text: 'x' }, { id: 'aaaaaaaaaaaa', text: 'fine', created: '', completed: null, order: 'V', deleted: false, clk: { text: good.written, completed: good.written, order: good.written, deleted: good.written } }] };
     expect(parseDeviceFile(JSON.stringify(mixed), 'abcd1234').tasks.map((t) => t.id)).toEqual(['aaaaaaaaaaaa']);

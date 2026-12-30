@@ -74,7 +74,9 @@ its cookies and Google's answers.
   honest devices). Screens list at most `MAX_SPACES_LISTED` / `SpaceView.MaxListed` (1,000) at a time, with
   More spaces. **Take it in anyway** lifts `MAX_TAKEN` for one version of one file. Imports stop at `MAX_TAKEN`,
   a paste at `MAX_PASTE_LINES`; writers trim `seen` to `MAX_SEEN`. The write guard counts records and bytes and says
-  so in Settings on every cycle. Changing a limit is a format change: both apps, readers and writers, in one release.
+  so in Settings on every cycle. Bytes have the same intake rule (`overWeight` / `OverWeight`): up to
+  `MAX_TRICKLE_BYTES` (200 KB) more may bring this device's own file to `MAX_FILE_BYTES`, more at once only to
+  `MAX_TAKEN_BYTES` (18 MB). Changing a limit is a format change: both apps, readers and writers, in one release.
 - Keep the size caps: 20 MB for imports and device files (checked before reading, and while streaming), 16 MB for
   attachments.json, 256 KB for launcher.json and snippets.json. `JsonDocument` keeps its default `MaxDepth` (64).
 - **Peer data never becomes** a URL, a file path, HTML or something to launch. Peer file names are only matched
@@ -122,7 +124,8 @@ The same rules for both. Google: Drive v3 from the page, OAuth from the Worker (
 - Branch names, tags and PR text reach scripts only through `env:`, never `${{ }}` inside `run:`.
 - Install from lockfiles (`npm ci`). The deploy job's wrangler is locked in `.github/cloudflare` and installed with
   `--ignore-scripts`.
-- New or updated actions are pinned to a full commit SHA with the version in a comment. Tools a workflow
+- Actions are pinned to a full commit SHA with the version in a comment, and the deploy job uses no cache other
+  jobs can write (`web/tests/unit/workflows.test.ts` checks both). Tools a workflow
   downloads (Inno Setup in `release.yml`) are one exact version from the vendor's own release, checked against
   a pinned SHA-256 before they run, and installed into the runner's temp folder. Checkouts use
   `persist-credentials: false` unless a step pushes with git.

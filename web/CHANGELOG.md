@@ -1,5 +1,14 @@
 # Tack Focus changelog
 
+## 0.8.2 (unreleased)
+
+- **Steadier sync.** A sync file dated more than a year ahead (a device with its clock set wrong, say)
+  no longer keeps another device's changes from arriving for good: Tack reads such a file again when
+  its own clock gets there, and Settings says to check the date meanwhile. And sync files with very
+  long notes can no longer fill this device past what its own sync file can carry: one that would is
+  set aside, as one with too many tasks already was, with *Take it in anyway* beside it.
+- With OneDrive, Tack checks that the next page of a folder's list is at Microsoft before asking for it.
+
 ## 0.8.1 (28 November 2026)
 
 - **Smoother sheets.** The Spaces switcher and the other sheets move more calmly. On a wide screen

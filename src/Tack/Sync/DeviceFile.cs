@@ -66,6 +66,16 @@ internal sealed record DeviceFile(
     /// </summary>
     public const int MaxTaken = MaxRecords - 20_000;
     public const int MaxTrickle = 2_000;
+
+    /// <summary>
+    /// The same two limits in bytes, since a few long notes weigh as much as thousands of tasks: a file
+    /// is taken in only while this device's own file would stay within <see cref="MaxTakenBytes"/>, or,
+    /// if it adds no more than <see cref="MaxTrickleBytes"/> (a peer's everyday edits), within
+    /// <see cref="MaxBytes"/>. (limits.ts)
+    /// </summary>
+    public const int MaxTakenBytes = MaxBytes - 2 * 1024 * 1024;
+    public const int MaxTrickleBytes = 200 * 1024;
+
     public const int MaxPasteLines = 10_000;
 
     /// <summary>
@@ -253,8 +263,12 @@ internal sealed record DeviceFile(
             if (version > CurrentVersion) throw new DeviceFileException(DeviceFileProblem.Newer);
             if (Str(doc, "device") != device || !IsDeviceId(device)) throw new DeviceFileException(DeviceFileProblem.Mismatch);
             string? written = Str(doc, "written");
-            if (!Stamp.IsPlausible(written, nowMs) || !IsArray(doc, "tasks") || !IsArray(doc, "sheets"))
+            if (!Stamp.IsStamp(written) || !IsArray(doc, "tasks") || !IsArray(doc, "sheets"))
                 throw new DeviceFileException(DeviceFileProblem.Unreadable);
+            // Not damaged: an honest device writes one too, after taking in a clock this PC's, a little
+            // behind, doesn't accept yet.
+            if (!Stamp.IsPlausible(written, nowMs))
+                throw new DeviceFileException(DeviceFileProblem.Ahead, (long)Stamp.Time(written!) - Stamp.MaxAheadMs);
             doc.TryGetProperty("deleted", out var deletedMaps);
             // Spaces are optional (Tack 1.3 writes none); anything but an array counts as none.
             int spaceCount = IsArray(doc, "spaces") ? doc.GetProperty("spaces").GetArrayLength() : 0;
@@ -341,16 +355,22 @@ internal sealed record DeviceFile(
 /// <summary>
 /// Why a device file isn't used. <c>Full</c> is never thrown by the reader: the engine sets a file
 /// aside so when taking it in would leave this PC holding more than it takes from elsewhere.
+/// <c>Ahead</c>: written further in the future than this PC's clock accepts. That passes with time, so
+/// <see cref="DeviceFileException.Due"/> says when: the engine reads the file again then, changed or not.
 /// </summary>
-internal enum DeviceFileProblem { Unreadable, Newer, Mismatch, Full }
+internal enum DeviceFileProblem { Unreadable, Newer, Mismatch, Full, Ahead }
 
-internal sealed class DeviceFileException(DeviceFileProblem problem) : Exception(problem switch
+internal sealed class DeviceFileException(DeviceFileProblem problem, long? due = null) : Exception(problem switch
 {
     DeviceFileProblem.Newer => "Written by a newer version of Tack",
     DeviceFileProblem.Mismatch => "Device id does not match the file name",
     DeviceFileProblem.Full => "Holds more than this PC takes in",
+    DeviceFileProblem.Ahead => "Written too far in the future",
     _ => "Not a readable Tack device file",
 })
 {
     public DeviceFileProblem Problem { get; } = problem;
+
+    /// <summary>For <see cref="DeviceFileProblem.Ahead"/>: when this PC's clock accepts the file (ms).</summary>
+    public long? Due { get; } = due;
 }

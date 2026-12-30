@@ -590,6 +590,7 @@ public partial class SettingsView : UserControl
             {
                 Tack.Sync.DeviceFileProblem.Newer => $"\n{who} has a newer Tack. Update Tack here to keep syncing with it.",
                 Tack.Sync.DeviceFileProblem.Full => $"\n{who} holds more than this PC can take in, so its changes aren't arriving here.",
+                Tack.Sync.DeviceFileProblem.Ahead => $"\n{who} has a change dated more than a year ahead, so its changes are waiting. Check the date and time on your devices.",
                 _ => $"\nThe sync file from {who} couldn't be read. It'll be written again the next time that device syncs.",
             };
             if (problem == Tack.Sync.DeviceFileProblem.Full) full.Add((device, who));

@@ -885,8 +885,8 @@ internal static class SpacesTests
         meta.Files["cccc0001.json"] = new FileSummary("t3", "cccc0001", "C", "app", S(Now, 0, "cccc0001"));
         using var json = JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(meta, SyncJsonContext.Default.SyncMeta));
         var files = json.RootElement.GetProperty("files");
-        Check.Equal(2, files.GetProperty("aaaa0001.json").GetProperty("reader").GetInt32(), "\"reader\": 2");
-        Check.Equal(2, files.GetProperty("bbbb0001.json").GetProperty("reader").GetInt32(), "on a problem too");
+        Check.Equal(SyncEngine.Reader, files.GetProperty("aaaa0001.json").GetProperty("reader").GetInt32(), "\"reader\": 3");
+        Check.Equal(SyncEngine.Reader, files.GetProperty("bbbb0001.json").GetProperty("reader").GetInt32(), "on a problem too");
         Check.True(!files.GetProperty("cccc0001.json").TryGetProperty("reader", out _), "none: left out");
 
         // sync.json from Tack 1.3.1 has no reader.

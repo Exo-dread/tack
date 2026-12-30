@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.12.0 (unreleased)
+
+- **On .NET 10.** Tack now runs on .NET 10, which Microsoft supports until November 2028; support for
+  .NET 8 ended on 10 November 2026. The setup and the zip still bring everything they need, and are about
+  4 MB bigger. The tiny zip is now `-net10.zip` and needs the .NET 10 Desktop Runtime.
+- **Steadier sync.** A sync file dated more than a year ahead (a device with its clock set wrong, say) no
+  longer keeps another device's changes from arriving for good: Tack reads such a file again when its own
+  clock gets there, and Settings says to check the date meanwhile. And sync files with very long notes
+  can no longer fill this PC past what its own sync file can carry: one that would is set aside, as one
+  with too many tasks already was, with *Take it in anyway* beside it.
+- **Recent files.** The launcher leaves out more kinds of files that run something instead of opening a
+  document (`.chm`, `.xll`, `.dll` and the like): the same list a drop onto the orb goes by.
+
 ## 1.11.1 (2026-11-28)
 
 - **Every space in reach.** When the space pills don't all fit across the panel, a chevron beside +

@@ -20,6 +20,15 @@ export const MAX_TAKEN = MAX_RECORDS - 20_000;
  * (a whole workspace, a flood) is held to MAX_TAKEN.
  */
 export const MAX_TRICKLE = 2_000;
+/** The size of one device file: every device refuses a bigger one (sync/devicefile.ts). */
+export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/**
+ * The same two limits in bytes, since a few long notes weigh as much as thousands of tasks: a file
+ * is taken in only while this device's own file would stay within MAX_TAKEN_BYTES, or, if it adds
+ * no more than MAX_TRICKLE_BYTES (a peer's everyday edits), within MAX_FILE_BYTES.
+ */
+export const MAX_TAKEN_BYTES = MAX_FILE_BYTES - 2 * 1024 * 1024;
+export const MAX_TRICKLE_BYTES = 200 * 1024;
 /**
  * Spaces one list draws at once (the switcher, Move to, Settings; Tack for Windows' strip and menus
  * too): "More spaces" draws as many again. Only a crafted file or import brings more than a few
