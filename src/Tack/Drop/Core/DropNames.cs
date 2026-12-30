@@ -13,14 +13,7 @@ internal static class DropNames
     /// File types that run code when opened. Tack never keeps a copy of one, from a virtual file or a temporary
     /// folder (Windows' own list, AssocIsDangerous, is asked as well on the PC).
     /// </summary>
-    public static readonly HashSet<string> ProgramExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".exe", ".com", ".scr", ".pif", ".cpl", ".msi", ".msp", ".mst", ".msc", ".msix", ".msixbundle", ".appx", ".appxbundle",
-        ".bat", ".cmd", ".ps1", ".psm1", ".psd1", ".ps1xml", ".vb", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".wsc", ".hta",
-        ".lnk", ".url", ".website", ".appref-ms", ".application", ".gadget", ".jar", ".reg", ".inf", ".chm", ".scf", ".shb", ".shs",
-        ".settingcontent-ms", ".library-ms", ".search-ms", ".searchconnector-ms", ".diagcab", ".xbap", ".xll", ".hlp", ".ins", ".isp",
-        ".mshxml", ".py", ".pyw", ".pl", ".rb", ".sys", ".dll", ".ocx", ".drv",
-    };
+    public static IReadOnlySet<string> ProgramExtensions => ProgramTypes.All;
 
     /// <summary>Names Windows keeps for devices: a file can't have them, with or without an extension.</summary>
     private static readonly HashSet<string> Reserved = new(StringComparer.OrdinalIgnoreCase)
