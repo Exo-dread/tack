@@ -13,7 +13,7 @@ import { addTask, open, openTexts } from './helpers';
  * Windows only (Tack for Windows is WPF), after `dotnet build tests/Tack.Tests -c Release`.
  */
 
-const RUNNER = join(import.meta.dirname, '../../../tests/Tack.Tests/bin/Release/net8.0-windows/Tack.Tests.exe');
+const RUNNER = join(import.meta.dirname, '../../../tests/Tack.Tests/bin/Release/net10.0-windows/Tack.Tests.exe');
 const MICROSOFT = /^https:\/\/(login\.microsoftonline\.com|graph\.microsoft\.com|dl\.files\.1drv\.com)\//;
 
 test.use({ serviceWorkers: 'block' });

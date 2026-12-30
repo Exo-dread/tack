@@ -92,8 +92,8 @@ process alone (`$p = Start-Process setup.exe -ArgumentList ... -PassThru; $p.Wai
   later; elsewhere the panel is solid.
 - The exe isn't code-signed yet, so Windows SmartScreen may warn on first launch:
   choose **More info → Run anyway**.
-- Already have the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)?
-  The `-net8.zip` download is under 1 MB.
+- Already have the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)?
+  The `-net10.zip` download is under 1 MB.
 
 To start Tack with Windows, turn on **Settings → Start with Windows**.
 
@@ -314,11 +314,11 @@ Measured on Windows 11 with the portable build:
 | Startup to orb on screen | ~0.4 s normally; a few seconds on the very first launch (one-time unpacking) |
 | CPU while idle | 0%: no timers or polling. Everything is event-driven |
 | Memory when folded and idle | ~2–5 MB working set (Tack hands unused memory back to Windows); ~50 MB committed. The same with the launcher on |
-| Download | ~56 MB zip (one self-contained exe) |
+| Download | ~60 MB zip (one self-contained exe) |
 
 ## Build from source
 
-Requires Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requires Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 dotnet run --project src/Tack                     # run in debug
