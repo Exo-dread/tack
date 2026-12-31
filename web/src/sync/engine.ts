@@ -1,7 +1,9 @@
 import { decode, stampTime, ZERO, type Stamp } from '../model/hlc';
-import type { Sheet } from '../model/types';
+import { mergeSheet, mergeSpace, mergeTask, type ConcurrentText } from '../model/merge';
+import { normalSheet, normalTask } from '../model/spaces';
+import type { Sheet, WorkspaceData } from '../model/types';
 import type { Workspace } from '../model/workspace';
-import { deviceOfFile, DeviceFileError, fileName, makeDeviceFile, MAX_FILE_BYTES, MAX_RECORDS, MAX_TAKEN, MAX_TRICKLE, parseDeviceFile, serializeDeviceFile, stampOf, trimSeen, type DeviceFile } from './devicefile';
+import { deviceOfFile, DeviceFileError, fileName, makeDeviceFile, MAX_FILE_BYTES, MAX_RECORDS, MAX_SEEN, MAX_TAKEN, MAX_TAKEN_BYTES, MAX_TRICKLE, MAX_TRICKLE_BYTES, parseDeviceFile, serializeDeviceFile, stampOf, trimSeen, type DeviceFile } from './devicefile';
 
 /**
  * Sync through a shared folder that every device can read and write (OneDrive's app folder, or
@@ -77,6 +79,8 @@ export interface FileSummary {
   written: Stamp;
   /** This version couldn't be used (and isn't fetched again until it changes). */
   problem?: DeviceFileError['reason'];
+  /** For a file set aside as 'ahead': when this device's clock accepts it (ms). It's read again from then on. */
+  due?: number;
   /**
    * The reader that read it (READER). A file read by an older one is read once more, whether or
    * not it changed: that reader dropped what it didn't know (spaces), and only a new read learns it.
@@ -86,9 +90,10 @@ export interface FileSummary {
 
 /**
  * This version of the device file reader. Raise it whenever a new version learns to read
- * something older ones dropped: every device then reads every file once more. 2: spaces.
+ * something older ones dropped: every device then reads every file once more. 2: spaces. 3: files
+ * written too far ahead, which older ones set aside for good, are read again in time.
  */
-export const READER = 2;
+export const READER = 3;
 
 /**
  * This version of the device file writer, noted with each write of this device's own file.
@@ -255,15 +260,18 @@ export class SyncEngine {
       present.add(entry.name);
       const known = Object.hasOwn(meta.files, entry.name) ? meta.files[entry.name] : undefined;
       // Unchanged since this reader read it (one before it may have dropped what it couldn't read),
-      // unless it was set aside as too much and you asked to take it in anyway.
-      if (known?.tag === entry.tag && known.reader === READER && !(known.problem === 'full' && takeAsked(meta, entry.name, entry.tag))) {
+      // unless it was set aside as too much and you asked to take it in anyway, or as written too far
+      // ahead and this device's clock has got there: nothing would change that file again if its
+      // device has nothing new to say, and its changes would never arrive.
+      const again = (known?.problem === 'full' && takeAsked(meta, entry.name, entry.tag)) || (known?.problem === 'ahead' && known.due !== undefined && now >= known.due);
+      if (known?.tag === entry.tag && known.reader === READER && !again) {
         if (known.problem) result.problems.push({ device, reason: known.problem });
         continue;
       }
       // Noted, so it isn't fetched again until it changes.
-      const unusable = (reason: DeviceFileError['reason']) => {
+      const unusable = (reason: DeviceFileError['reason'], due?: number) => {
         result.problems.push({ device, reason });
-        meta.files[entry.name] = { tag: entry.tag, device, name: known?.name ?? '', app: known?.app ?? '', written: known?.written ?? ZERO, problem: reason, reader: READER };
+        meta.files[entry.name] = { tag: entry.tag, device, name: known?.name ?? '', app: known?.app ?? '', written: known?.written ?? ZERO, problem: reason, ...(due === undefined ? {} : { due }), reader: READER };
       };
       if (tooBig(entry)) {
         unusable('unreadable'); // never downloaded
@@ -274,7 +282,7 @@ export class SyncEngine {
         fresh.push(file);
         meta.files[entry.name] = { tag: entry.tag, device, name: file.name, app: file.app, written: file.written, reader: READER };
       } catch (error) {
-        if (error instanceof DeviceFileError) unusable(error.reason);
+        if (error instanceof DeviceFileError) unusable(error.reason, error.due);
         else if (error instanceof SyncError && (error.kind === 'offline' || error.kind === 'server')) {
           // This one file couldn't be fetched (a dropped download, a link that failed): the rest
           // still sync, and it's tried again next time. Merges don't depend on order.
@@ -317,18 +325,18 @@ export class SyncEngine {
         const anyway = takeAsked(meta, name, meta.files[name]?.tag);
         // Answered either way (taken, or still too much for this device's own file): not read again for it.
         if (anyway) delete meta.take![name];
-        if (overBudget(this.ws, file, anyway)) {
+        file.seen = claimsOf(file);
+        const seenHere = { ...meta.seen };
+        // A note changed on both sides is kept twice only if neither side had seen the other's text.
+        const concurrent = (local: Sheet, remote: Sheet) => !seenBy(local.clk.text, file.device, file.seen) && !seenBy(remote.clk.text, me, seenHere);
+        if (overBudget(this.ws, file, anyway) || overWeight(this.ws, file, anyway, concurrent)) {
           meta.files[name] = { ...meta.files[name]!, problem: 'full' };
           result.problems.push({ device: file.device, reason: 'full' });
           continue;
         }
-        file.seen = claimsOf(file);
         // Every changed file is merged, even one that seems already had through another device:
         // merges are idempotent, and skipping on another file's word would let one bad file
         // hide a device's changes from everyone.
-        const seenHere = { ...meta.seen };
-        // A note changed on both sides is kept twice only if neither side had seen the other's text.
-        const concurrent = (local: Sheet, remote: Sheet) => !seenBy(local.clk.text, file.device, file.seen) && !seenBy(remote.clk.text, me, seenHere);
         this.ws.merge({ tasks: file.tasks, sheets: file.sheets, focus: file.focus, spaces: file.spaces }, 'remote', concurrent);
         meta.seen[file.device] = later(stampOf(meta.seen, file.device), file.written);
         // Whatever that device had merged, this one now has too; no device can have seen past its
@@ -394,6 +402,52 @@ function overBudget(ws: Workspace, file: DeviceFile, anyway = false): boolean {
   const added = adds(file.tasks, ws.tasks) + adds(file.sheets, ws.sheets) + adds(file.spaces, ws.spaces);
   const total = ws.tasks.size + ws.sheets.size + ws.spaces.size + added;
   return added > 0 && (total > MAX_RECORDS || (!anyway && added > MAX_TRICKLE && total > MAX_TAKEN));
+}
+
+/**
+ * The same question in bytes: would this device's own file, with `file` taken in, be more than it
+ * takes from elsewhere? Up to MAX_TRICKLE_BYTES more may bring it to MAX_FILE_BYTES, more at once only
+ * to MAX_TAKEN_BYTES (unless you asked to take this one in `anyway`). Otherwise a couple of files of
+ * long notes, each within the limits, would leave this device with a file no device reads, for good.
+ * A file that makes it no bigger is always taken. Tack for Windows: OverWeight.
+ */
+function overWeight(ws: Workspace, file: DeviceFile, anyway: boolean, concurrent: ConcurrentText): boolean {
+  // Nearly always far from it, whatever the merge comes to: nothing is written out to find out.
+  if (atMost(ws.tasks.values(), ws.sheets.values(), ws.spaces.values()) + atMost(file.tasks, file.sheets, file.spaces) <= MAX_TAKEN_BYTES) return false;
+  const now = ws.toData();
+  const after = ownBytes(takenIn(now, file, concurrent));
+  const added = after - ownBytes(now);
+  return added > 0 && (after > MAX_FILE_BYTES || (!anyway && added > MAX_TRICKLE_BYTES && after > MAX_TAKEN_BYTES));
+}
+
+/** Room in a device file for all but its records: its own fields, and `seen` at its longest (about 85 bytes a claim). */
+const HEAD_BYTES = 4096 + MAX_SEEN * 100;
+
+/** The size of this device's file, holding `data`. */
+const ownBytes = (data: WorkspaceData): number =>
+  new TextEncoder().encode(serializeDeviceFile(makeDeviceFile(data, { device: '', name: '', app: '', written: ZERO, seen: {} }))).length + HEAD_BYTES;
+
+/** More than these records can come to in a device file: six bytes a character (\u0001), and 800 for the rest of a record. */
+function atMost(tasks: Iterable<{ text: string; order: string }>, sheets: Iterable<{ text: string; order: string }>, spaces: Iterable<{ name: string; order: string }>): number {
+  let bytes = HEAD_BYTES;
+  for (const list of [tasks, sheets]) for (const r of list) bytes += 6 * r.text.length + r.order.length + 800;
+  for (const s of spaces) bytes += 6 * s.name.length + s.order.length + 800;
+  return bytes;
+}
+
+/** What the workspace would hold with `file` merged in (as Workspace.merge does it), without touching it. */
+function takenIn(now: WorkspaceData, file: DeviceFile, concurrent: ConcurrentText): WorkspaceData {
+  const tasks = new Map(now.tasks.map((t) => [t.id, t]));
+  for (const t of file.tasks) tasks.set(t.id, mergeTask(tasks.get(t.id), normalTask(t)).value);
+  const sheets = new Map(now.sheets.map((s) => [s.id, s]));
+  for (const s of file.sheets) {
+    const { value, conflict } = mergeSheet(sheets.get(s.id), normalSheet(s), concurrent);
+    sheets.set(s.id, value);
+    if (conflict && !sheets.has(conflict.id)) sheets.set(conflict.id, conflict);
+  }
+  const spaces = new Map((now.spaces ?? []).map((s) => [s.id, s]));
+  for (const s of file.spaces) spaces.set(s.id, mergeSpace(spaces.get(s.id), s).value);
+  return { tasks: [...tasks.values()], sheets: [...sheets.values()], focus: now.focus, spaces: [...spaces.values()] };
 }
 
 /** A file the listing already shows to be too big to be Tack's. */

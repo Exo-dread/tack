@@ -18,6 +18,7 @@ internal static class LauncherRecentsTests
         yield return ("recent files: off by default and kept in launcher.json; an older launcher.json loads with it off", OffByDefault);
         yield return ("recent files: off, a launcher.json 1.6.1 wrote is written back byte for byte", OldFileUnchanged);
         yield return ("recent files: entries that aren't plain document paths are dropped (programs, scripts, URLs, cloud, devices, streams, ..)", CleanEntries);
+        yield return ("recent files: whatever a drop refuses as a program is refused here too, but for source code an editor opens", OneProgramList);
         yield return ("recent files: Jump List first, then the app's own list; duplicates and missing files skipped, at most 8, later lists read only if needed", PickOrder);
         yield return ("recent files: Revit.ini's [Recent File List] by number, in UTF-16, for the very Revit version the shortcut starts", RevitIni);
         yield return ("recent files: AutoCAD's and Navisworks' registry lists, for the release installed in the program's folder", RegistryLists);
@@ -239,6 +240,22 @@ internal static class LauncherRecentsTests
         Check.True(onScene.MayHaveRecents(new NodeRef(1)) && !onScene.MayHaveRecents(new NodeRef(2)) && !onScene.MayHaveRecents(new NodeRef(4)),
             "on: apps (.exe) do, websites and folders don't");
         Check.True(onScene.Extent.Contains(scene.Extent), "on, the window has room for a card as well");
+    }
+
+    private static void OneProgramList()
+    {
+        foreach (string ext in Tack.Drop.Core.DropNames.ProgramExtensions)
+        {
+            bool source = ext is ".py" or ".pyw" or ".pl" or ".rb" or ".vb";
+            foreach (string path in new[] { @"C:\x\file" + ext, @"C:\x\FILE" + ext.ToUpperInvariant() })
+                Check.Equal(source ? path : null, RecentFiles.Clean(path), path);
+        }
+        // Everything refused before there was one list still is.
+        foreach (string ext in new[] { ".exe", ".com", ".bat", ".cmd", ".pif", ".scr", ".cpl", ".msc", ".msi", ".msp", ".lnk", ".url", ".appref-ms",
+            ".application", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".reg", ".jar", ".inf", ".library-ms", ".search-ms", ".settingcontent-ms" })
+            Check.True(RecentFiles.Refused(ext), ext);
+        foreach (string ext in new[] { ".rvt", ".nwd", ".dwg", ".ifc", ".pdf", ".xlsx", ".xlsm", ".txt", ".json", "" })
+            Check.True(!RecentFiles.Refused(ext), "a document: " + ext);
     }
 
     private static void CleanEntries()

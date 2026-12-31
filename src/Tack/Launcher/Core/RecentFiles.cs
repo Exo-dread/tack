@@ -49,13 +49,11 @@ internal static class RecentFiles
     public const int PerSource = 40;
     public const int MaxLooked = 160;
 
-    /// <summary>Never shown as a recent file: these run something rather than open a document.</summary>
-    public static readonly string[] Refused =
-    [
-        ".exe", ".com", ".bat", ".cmd", ".pif", ".scr", ".cpl", ".msc", ".msi", ".msp", ".lnk", ".url", ".appref-ms",
-        ".application", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".reg", ".jar", ".inf",
-        ".library-ms", ".search-ms", ".settingcontent-ms",
-    ];
+    /// <summary>
+    /// Never shown as a recent file: these run something rather than open a document (<see cref="ProgramTypes"/>,
+    /// the list a drop onto the orb goes by, less the source code an editor opens).
+    /// </summary>
+    public static bool Refused(string extension) => ProgramTypes.All.Contains(extension) && !ProgramTypes.SourceCode.Contains(extension);
 
     /// <summary>A full path to a document, written the Windows way, or null when the entry isn't one.</summary>
     public static string? Clean(string? raw)
@@ -75,7 +73,7 @@ internal static class RecentFiles
             if (segment is "." or "..") return null;                // no walking up out of a folder
             if (segment.Length > 0 && segment != segment.TrimEnd(' ', '.')) return null; // "name.rvt." and "name " aren't what they look like
         }
-        if (Refused.Contains(WinPath.Extension(t))) return null;
+        if (Refused(WinPath.Extension(t))) return null;
         return t;
     }
 

@@ -360,7 +360,8 @@ export class SyncController {
   /**
    * Stops syncing on this device and forgets the sign-in. Nothing is deleted: the tasks stay
    * here, and the files in OneDrive (or Google Drive) stay for your other devices. With Google
-   * Drive, it also signs out at the Worker, which revokes Tack's access at Google.
+   * Drive, it also signs out at the Worker, which clears this browser's cookie. Tack's access at Google
+   * stays (your other browsers use it too) until you remove it at myaccount.google.com/permissions.
    */
   async turnOff(): Promise<void> {
     if (this.timer) clearTimeout(this.timer);

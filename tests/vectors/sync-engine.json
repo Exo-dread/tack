@@ -350,7 +350,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhbnc.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -667,7 +667,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhcf4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t1",
@@ -675,7 +675,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhbnc.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -1026,7 +1026,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhcf4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -1034,7 +1034,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -1291,7 +1291,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhbnc.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -1448,7 +1448,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhdyo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -1456,7 +1456,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -1740,7 +1740,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhdyo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -1748,7 +1748,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -1905,7 +1905,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhdyo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -1913,7 +1913,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -2182,7 +2182,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhcf4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -2190,7 +2190,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -2359,7 +2359,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhh1s.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -2367,7 +2367,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -2650,7 +2650,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhcf4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t1",
@@ -2658,7 +2658,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhbnc.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -2827,7 +2827,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhh1s.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t7",
@@ -2835,7 +2835,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhhtk.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -3119,7 +3119,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhdyo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -3127,7 +3127,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -3296,7 +3296,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhhtk.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t8",
@@ -3304,7 +3304,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhilc.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -3600,7 +3600,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhh1s.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t3",
@@ -3608,7 +3608,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhd6w.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -3777,7 +3777,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhjd4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t8",
@@ -3785,7 +3785,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhilc.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -4081,7 +4081,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhh1s.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t7",
@@ -4089,7 +4089,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhhtk.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -4258,7 +4258,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhjd4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t10",
@@ -4266,7 +4266,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhk4w.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -4562,7 +4562,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhhtk.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t8",
@@ -4570,7 +4570,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhilc.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -4739,7 +4739,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhk4w.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t11",
@@ -4747,7 +4747,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhlog.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -5055,7 +5055,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhjd4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t8",
@@ -5063,7 +5063,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhilc.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -5232,7 +5232,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t11",
@@ -5240,7 +5240,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhlog.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -5548,7 +5548,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhjd4.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t10",
@@ -5556,7 +5556,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhk4w.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -5725,7 +5725,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t13",
@@ -5733,7 +5733,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhn80.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -6041,7 +6041,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t11",
@@ -6049,7 +6049,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhlog.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -6219,7 +6219,7 @@
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
        "problem": "unreadable",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t14",
@@ -6227,7 +6227,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhnzs.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -6400,7 +6400,7 @@
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
        "problem": "unreadable",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t14",
@@ -6408,7 +6408,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhnzs.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -6578,7 +6578,7 @@
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
        "problem": "unreadable",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t16",
@@ -6587,7 +6587,7 @@
        "app": "Tack Focus test",
        "written": "0mvdlhnzs.0000.tablet01",
        "problem": "newer",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -6761,7 +6761,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhk4w.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t11",
@@ -6769,7 +6769,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhlog.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -6938,7 +6938,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhn80.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t16",
@@ -6947,7 +6947,7 @@
        "app": "Tack Focus test",
        "written": "0mvdlhlog.0000.tablet01",
        "problem": "newer",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -7259,7 +7259,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhmg8.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t13",
@@ -7267,7 +7267,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhn80.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -7436,7 +7436,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t13",
@@ -7444,7 +7444,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhn80.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -7765,7 +7765,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t18",
@@ -7773,7 +7773,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhruo.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -7956,7 +7956,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t18",
@@ -7964,7 +7964,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhruo.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -8129,7 +8129,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t13",
@@ -8137,7 +8137,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhn80.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -8306,7 +8306,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "phone001.json": {
        "tag": "t13",
@@ -8314,7 +8314,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhn80.0000.phone001",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -8508,7 +8508,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t18",
@@ -8516,7 +8516,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhruo.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -8713,7 +8713,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -8721,7 +8721,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -9240,7 +9240,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhx94.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -9248,7 +9248,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -9612,7 +9612,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhr2w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -9620,7 +9620,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -9817,7 +9817,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhy0w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -9825,7 +9825,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -10020,7 +10020,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhx94.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -10028,7 +10028,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -10225,7 +10225,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhx94.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -10233,7 +10233,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -10426,7 +10426,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhy0w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -10434,7 +10434,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -10631,7 +10631,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhy0w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -10639,7 +10639,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -10832,7 +10832,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhx94.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -10840,7 +10840,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -11037,7 +11037,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlhx94.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -11045,7 +11045,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -11266,7 +11266,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhy0w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -11274,7 +11274,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -11499,7 +11499,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhy0w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -11507,7 +11507,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -11926,7 +11926,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlhy0w.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -11934,7 +11934,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -12161,7 +12161,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdli4yw.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -12169,7 +12169,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -12592,7 +12592,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdli4yw.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -12600,7 +12600,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -12827,7 +12827,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdli4yw.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -12835,7 +12835,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -13260,7 +13260,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdli5qo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -13268,7 +13268,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -13692,7 +13692,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdli5qo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -13700,7 +13700,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -13927,7 +13927,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdli5qo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -13935,7 +13935,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -14158,7 +14158,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdli4yw.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -14166,7 +14166,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -14393,7 +14393,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdli8ts.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -14401,7 +14401,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -14816,7 +14816,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdli5qo.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -14824,7 +14824,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -15051,7 +15051,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlib54.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -15059,7 +15059,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -15474,7 +15474,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdli8ts.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -15482,7 +15482,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -15709,7 +15709,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlibww.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -15717,7 +15717,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -16140,7 +16140,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlib54.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -16148,7 +16148,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -16375,7 +16375,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlidgg.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -16383,7 +16383,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -16806,7 +16806,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlibww.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -16814,7 +16814,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -17041,7 +17041,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlie88.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -17049,7 +17049,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -17472,7 +17472,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlidgg.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -17480,7 +17480,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -17707,7 +17707,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlif00.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -17715,7 +17715,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -17940,7 +17940,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlie88.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -17948,7 +17948,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -18175,7 +18175,7 @@
        "name": "Device desk0001",
        "app": "Tack Focus test",
        "written": "0mvdlie88.0000.desk0001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -18183,7 +18183,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -18604,7 +18604,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlif00.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -18612,7 +18612,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -18839,7 +18839,7 @@
        "name": "Device phone001",
        "app": "Tack Focus test",
        "written": "0mvdlihbc.0000.phone001",
-       "reader": 2
+       "reader": 3
       },
       "tablet01.json": {
        "tag": "t20",
@@ -18847,7 +18847,7 @@
        "name": "Device tablet01",
        "app": "Tack Focus test",
        "written": "0mvdlhyso.0000.tablet01",
-       "reader": 2
+       "reader": 3
       }
      },
      "own": {
@@ -19257,7 +19257,7 @@
    "now": 1792314000000,
    "text": "{\"format\":\"tack-sync-device\",\"version\":1,\"device\":\"abcd1234\",\"name\":\"Phone\",\"app\":\"Tack Focus 1.1.0\",\"written\":\"0nb95m000.0000.abcd1234\",\"seen\":{\"desk0001\":\"0mvdlh5h4.0003.desk0001\",\"bad id!\":\"0mvdlh8k8.0000.abcd1234\",\"tablet01\":\"not a stamp\"},\"focus\":{\"id\":\"aaaaaaaaaaaa\",\"clk\":\"0mvdlh8k8.0000.abcd1234\"},\"tasks\":[{\"id\":\"aaaaaaaaaaaa\",\"text\":\"  spaced   out  \",\"created\":\"2026-10-18T08:00:00.000Z\",\"completed\":null,\"order\":\"V\",\"deleted\":false,\"clk\":{\"text\":\"0mvdlh8k8.0000.abcd1234\",\"completed\":\"0mvdlh8k8.0000.abcd1234\",\"order\":\"0mvdlh8k8.0000.abcd1234\",\"deleted\":\"0mvdlh8k8.0000.abcd1234\"}},{\"id\":\"aaaaaaaaaaaa\",\"text\":\"duplicate, newer\",\"created\":\"2026-10-18T07:00:00.000Z\",\"completed\":null,\"order\":\"W\",\"deleted\":false,\"clk\":{\"text\":\"0mvdlh8y4.0000.abcd1234\",\"completed\":\"0mvdlh8k8.0000.abcd1234\",\"order\":\"0mvdlh8k8.0000.abcd1234\",\"deleted\":\"0mvdlh8k8.0000.abcd1234\"}},{\"id\":\"../etc\",\"text\":\"bad id\",\"clk\":{\"text\":\"0mvdlh8k8.0000.abcd1234\",\"completed\":\"0mvdlh8k8.0000.abcd1234\",\"order\":\"0mvdlh8k8.0000.abcd1234\",\"deleted\":\"0mvdlh8k8.0000.abcd1234\"}},{\"id\":\"bbbbbbbbbbbb\",\"text\":\"no clocks\"},{\"id\":\"cccccccccccc\",\"text\":\"\",\"created\":\"\",\"completed\":null,\"order\":\"V\",\"deleted\":false,\"clk\":{\"text\":\"0mvdlh8k8.0000.abcd1234\",\"completed\":\"0mvdlh8k8.0000.abcd1234\",\"order\":\"0mvdlh8k8.0000.abcd1234\",\"deleted\":\"0mvdlh8k8.0000.abcd1234\"}},{\"id\":\"dddddddddddd\",\"text\":\"future\",\"created\":\"\",\"completed\":null,\"order\":\"V\",\"deleted\":false,\"clk\":{\"text\":\"0nb95m000.0000.x\",\"completed\":\"0mvdlh8k8.0000.abcd1234\",\"order\":\"0mvdlh8k8.0000.abcd1234\",\"deleted\":\"0mvdlh8k8.0000.abcd1234\"}}],\"sheets\":[{\"id\":\"ssssssssssss\",\"text\":\"Note\\r\\nline\",\"updated\":\"2026-10-18T08:00:00.000Z\",\"order\":\"V\",\"deleted\":false,\"clk\":{\"text\":\"0mvdlh8k8.0000.abcd1234\",\"order\":\"0mvdlh8k8.0000.abcd1234\",\"deleted\":\"0mvdlh8k8.0000.abcd1234\"}}],\"deleted\":{\"tasks\":{\"eeeeeeeeeeee\":\"0mvdlh8k8.0000.abcd1234\",\"bad id\":\"0mvdlh8k8.0000.abcd1234\",\"ffffffffffff\":\"nope\"},\"sheets\":{\"tttttttttttt\":\"0mvdlh8k8.0000.abcd1234\"}}}",
    "expect": {
-    "problem": "unreadable",
+    "problem": "ahead",
     "file": null
    }
   },

@@ -507,7 +507,9 @@ export class Settings {
                 ? `${who} has a newer Tack. Update Tack here to keep syncing with it.`
                 : x.reason === 'full'
                   ? `${who} holds more than this device can take in, so its changes aren\u2019t arriving here.`
-                  : `The sync file from ${who} couldn\u2019t be read. It\u2019ll be written again the next time that device syncs.`,
+                  : x.reason === 'ahead'
+                    ? `${who} has a change dated more than a year ahead, so its changes are waiting. Check the date and time on your devices.`
+                    : `The sync file from ${who} couldn\u2019t be read. It\u2019ll be written again the next time that device syncs.`,
           };
         });
         // Rebuilt only when what it says changes, so a button keeps the focus through the minute-by-minute sync.

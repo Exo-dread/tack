@@ -186,6 +186,22 @@ describe('the OneDrive folder, when something else is wrong', () => {
     expect(pages.length).toBeLessThanOrEqual(10);
   });
 
+  it('sends the token to Microsoft Graph only, whatever address a listing gives for its next page', async () => {
+    const s = await session(ms);
+    for (const next of ['https://evil.example/v1.0/next', 'https://graph.microsoft.com.evil.example/x', 'https://graph.microsoft.com@evil.example/x', 'http://graph.microsoft.com/v1.0/next', '//evil.example/x', '/v1.0/me', 'nonsense', 42]) {
+      const asked: string[] = [];
+      const f = new OneDriveFolder(s.token, async (input, init) => {
+        const url = String(input);
+        asked.push(url);
+        const r = await ms.fetch(url, init);
+        if (!url.includes('/children')) return r;
+        return new Response(JSON.stringify({ ...((await r.json()) as object), '@odata.nextLink': next }), { status: r.status, headers: { 'content-type': 'application/json' } });
+      });
+      await expect(f.open(), String(next)).rejects.toMatchObject({ kind: 'server' });
+      expect(asked.every((u) => u.startsWith('https://graph.microsoft.com/v1.0/')), asked.join(' ')).toBe(true);
+    }
+  });
+
   it('lists a folder of ordinary size in full', async () => {
     const s = await session(ms);
     const f = new OneDriveFolder(s.token, ms.fetch);

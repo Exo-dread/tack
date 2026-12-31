@@ -14,9 +14,10 @@ internal sealed class SyncEngine(Workspace ws, ISyncFolder folder, SyncHooks hoo
     /// <summary>
     /// What this version reads from a device file. A file is skipped while its tag is unchanged,
     /// but only if it was read by a reader this capable: what an older one dropped (spaces, from
-    /// 2 on) is learned by reading every peer file once more after an upgrade.
+    /// 2 on) is learned by reading every peer file once more after an upgrade. 3: files written too far
+    /// ahead, which older ones set aside for good, are read again in time.
     /// </summary>
-    public const int Reader = 2;
+    public const int Reader = 3;
 
     /// <summary>
     /// What this version writes in a device file, noted with each write of this device's own file.
@@ -90,18 +91,22 @@ internal sealed class SyncEngine(Workspace ws, ISyncFolder folder, SyncHooks hoo
             present.Add(entry.Name);
             meta.Files.TryGetValue(entry.Name, out var known);
             // Unchanged since this reader read it, unless it was set aside as too much and you asked
-            // to take it in anyway.
-            if (known != null && known.Tag == entry.Tag && known.Reader == Reader && !(known.Problem == "full" && TakeAsked(meta, entry.Name, entry.Tag)))
+            // to take it in anyway, or as written too far ahead and this PC's clock has got there: nothing
+            // would change that file again if its device has nothing new to say, and its changes would
+            // never arrive.
+            bool again = known is { Problem: "full" } && TakeAsked(meta, entry.Name, entry.Tag)
+                || known is { Problem: "ahead", Due: { } due } && nowMs >= due;
+            if (known != null && known.Tag == entry.Tag && known.Reader == Reader && !again)
             {
                 if (known.Problem != null) result.Problems.Add((device, ProblemOf(known.Problem)));
                 continue;
             }
             // Noted, so it isn't fetched again until it changes.
-            void Unusable(DeviceFileProblem problem)
+            void Unusable(DeviceFileProblem problem, long? due = null)
             {
                 result.Problems.Add((device, problem));
                 meta.Files[entry.Name] = new FileSummary(entry.Tag, device, known?.Name ?? "", known?.App ?? "", known?.Written ?? Stamp.Zero,
-                    problem.ToString().ToLowerInvariant(), Reader);
+                    problem.ToString().ToLowerInvariant(), Reader, due);
             }
             if (TooBig(entry))
             {
@@ -116,7 +121,7 @@ internal sealed class SyncEngine(Workspace ws, ISyncFolder folder, SyncHooks hoo
             }
             catch (DeviceFileException ex)
             {
-                Unusable(ex.Problem);
+                Unusable(ex.Problem, ex.Due);
             }
             catch (SyncException ex) when (ex.Kind == SyncErrorKind.Gone)
             {
@@ -129,6 +134,7 @@ internal sealed class SyncEngine(Workspace ws, ISyncFolder folder, SyncHooks hoo
             }
         }
         foreach (string name in meta.Files.Keys.Where(n => !present.Contains(n)).ToList()) meta.Files.Remove(name);
+        result.Due = meta.Files.Values.Where(f => f.Problem == "ahead").Min(f => f.Due);
         // A request to take a file in anyway is for the version you saw: once it's gone or changed, so is the request.
         if (meta.Take != null)
         {
@@ -164,22 +170,22 @@ internal sealed class SyncEngine(Workspace ws, ISyncFolder folder, SyncHooks hoo
             bool anyway = TakeAsked(meta, fileName, meta.Files.GetValueOrDefault(fileName)?.Tag);
             // Answered either way (taken, or still too much for this PC's own file): not read again for it.
             if (anyway) meta.Take!.Remove(fileName);
-            if (OverBudget(file, anyway))
+            var claims = ClaimsOf(file);
+            var seenHere = new Dictionary<string, string>(meta.Seen);
+            // A note changed on both sides is kept twice only if neither side had seen the other's text.
+            bool Concurrent(SheetData local, SheetData remote) =>
+                !SeenBy(local.Clk.Text, file.Device, claims) && !SeenBy(remote.Clk.Text, me, seenHere);
+            if (OverBudget(file, anyway) || OverWeight(file, anyway, Concurrent))
             {
                 meta.Files[fileName] = meta.Files[fileName] with { Problem = "full" };
                 result.Problems.Add((file.Device, DeviceFileProblem.Full));
                 Tack.Services.Log.Info($"Sync: set {fileName} aside: taking it in would leave this PC holding more than sync can carry.");
                 continue;
             }
-            var claims = ClaimsOf(file);
             // Every changed file is merged, even one that seems already had through another device:
             // merges are idempotent, and skipping on another file's word would let one bad file
             // hide a device's changes from everyone.
-            var seenHere = new Dictionary<string, string>(meta.Seen);
-            var data = new WorkspaceData(file.Tasks, file.Sheets, file.Focus, file.Spaces);
-            // A note changed on both sides is kept twice only if neither side had seen the other's text.
-            news |= ws.MergeFrom(data, null, (local, remote) =>
-                !SeenBy(local.Clk.Text, file.Device, claims) && !SeenBy(remote.Clk.Text, me, seenHere));
+            news |= ws.MergeFrom(new WorkspaceData(file.Tasks, file.Sheets, file.Focus, file.Spaces), null, Concurrent);
             meta.Seen[file.Device] = Later(meta.Seen.GetValueOrDefault(file.Device), file.Written);
             // Whatever that device had merged, this one now has too; no device can have seen past its
             // own clock, so a claim beyond the file's "written" is cut back to it.
@@ -242,6 +248,55 @@ internal sealed class SyncEngine(Workspace ws, ISyncFolder folder, SyncHooks hoo
         int added = ws.WouldAdd(new WorkspaceData(file.Tasks, file.Sheets, file.Focus, file.Spaces));
         int total = ws.RecordCount + added;
         return added > 0 && (total > DeviceFile.MaxRecords || (!anyway && added > DeviceFile.MaxTrickle && total > DeviceFile.MaxTaken));
+    }
+
+    /// <summary>
+    /// The same question in bytes: would this device's own file, with <paramref name="file"/> taken in,
+    /// be more than it takes from elsewhere? Up to <see cref="DeviceFile.MaxTrickleBytes"/> more may bring
+    /// it to <see cref="DeviceFile.MaxBytes"/>, more at once only to <see cref="DeviceFile.MaxTakenBytes"/>
+    /// (unless you asked to take this one in <paramref name="anyway"/>). Otherwise a couple of files of
+    /// long notes, each within the limits, would leave this device with a file no device reads, for
+    /// good. A file that makes it no bigger is always taken. overWeight in engine.ts.
+    /// </summary>
+    private bool OverWeight(DeviceFile file, bool anyway, Func<SheetData, SheetData, bool> concurrent)
+    {
+        var now = ws.ToData();
+        // Nearly always far from it, whatever the merge comes to: nothing is written out to find out.
+        if (AtMost(now) + AtMost(new WorkspaceData(file.Tasks, file.Sheets, file.Focus, file.Spaces)) <= DeviceFile.MaxTakenBytes) return false;
+        long after = OwnBytes(TakenIn(now, file, concurrent));
+        long added = after - OwnBytes(now);
+        return added > 0 && (after > DeviceFile.MaxBytes || (!anyway && added > DeviceFile.MaxTrickleBytes && after > DeviceFile.MaxTakenBytes));
+    }
+
+    /// <summary>Room in a device file for all but its records: its own fields, and "seen" at its longest (about 85 bytes a claim).</summary>
+    private const int HeadBytes = 4096 + DeviceFile.MaxSeen * 100;
+
+    /// <summary>The size of this device's file, holding <paramref name="data"/>.</summary>
+    private static long OwnBytes(WorkspaceData data) =>
+        DeviceFile.Write(data, "", "", "", Stamp.Zero, new Dictionary<string, string>()).LongLength + HeadBytes;
+
+    /// <summary>More than these records can come to in a device file: six bytes a character (\u0001), and 800 for the rest of a record.</summary>
+    private static long AtMost(WorkspaceData data) =>
+        HeadBytes
+        + data.Tasks.Sum(t => 6L * t.Text.Length + t.Order.Length + 800)
+        + data.Sheets.Sum(s => 6L * s.Text.Length + s.Order.Length + 800)
+        + data.Spaces.Sum(s => 6L * s.Name.Length + s.Order.Length + 800);
+
+    /// <summary>What the workspace would hold with <paramref name="file"/> merged in (as Workspace.MergeFrom does it), without touching it.</summary>
+    private static WorkspaceData TakenIn(WorkspaceData now, DeviceFile file, Func<SheetData, SheetData, bool> concurrent)
+    {
+        var tasks = now.Tasks.ToDictionary(t => t.Id);
+        foreach (var t in file.Tasks) tasks[t.Id] = Merge.Task(tasks.GetValueOrDefault(t.Id), SpaceField.Normal(t)).Value;
+        var sheets = now.Sheets.ToDictionary(s => s.Id);
+        foreach (var s in file.Sheets)
+        {
+            var (value, _, conflict) = Merge.Sheet(sheets.GetValueOrDefault(s.Id), SpaceField.Normal(s), null, concurrent);
+            sheets[s.Id] = value;
+            if (conflict != null) sheets.TryAdd(conflict.Id, conflict);
+        }
+        var spaces = now.Spaces.ToDictionary(s => s.Id);
+        foreach (var s in file.Spaces) spaces[s.Id] = Merge.Space(spaces.GetValueOrDefault(s.Id), s).Value;
+        return new WorkspaceData(tasks.Values.ToList(), sheets.Values.ToList(), now.Focus, spaces.Values.ToList());
     }
 
     /// <summary>
@@ -390,11 +445,13 @@ internal sealed class SyncMeta
     public static SyncMeta Empty(string folder) => new() { Folder = folder };
 }
 
-/// <param name="Problem">This version couldn't be used ("unreadable", "newer", "mismatch", "full"); it isn't fetched again until it changes.</param>
+/// <param name="Problem">This version couldn't be used ("unreadable", "newer", "mismatch", "full", "ahead"); it isn't fetched again until it changes.</param>
 /// <param name="Reader">The <see cref="SyncEngine.Reader"/> that read it (none: a version from before spaces, so it's read once more).</param>
+/// <param name="Due">For a file set aside as "ahead": when this PC's clock accepts it (ms). It's read again from then on.</param>
 internal sealed record FileSummary(string Tag, string Device, string Name, string App, string Written,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Problem = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? Reader = null);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? Reader = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] long? Due = null);
 
 /// <param name="Pending">A write whose answer never came back: if the folder has it, it's ours.</param>
 /// <param name="Writer">
@@ -412,4 +469,6 @@ internal sealed class CycleResult
     public bool Wrote { get; set; }
     public List<(string Device, DeviceFileProblem Problem)> Problems { get; } = new();
     public List<PeerInfo> Peers { get; } = new();
+    /// <summary>When the first file set aside as written too far ahead can be read again (ms), if any is.</summary>
+    public long? Due { get; set; }
 }

@@ -6,8 +6,8 @@ before proposing a new feature; if an idea adds a setting, a screen or a depende
 
 ## Getting started
 
-You need Windows 10/11 and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
-Visual Studio 2022, Rider and VS Code all work; open `Tack.sln`.
+You need Windows 10/11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+Visual Studio 2026, Rider and VS Code all work; open `Tack.sln`.
 
 ```powershell
 dotnet run --project src/Tack
@@ -16,7 +16,7 @@ dotnet run --project src/Tack
 For Tack Focus (`web/`): Node 22, then `cd web; npm install; npm run dev` (see [web/README.md](web/README.md)).
 
 **Keep your real data out of the way while developing:** create an empty `TackData` folder next to the
-built exe (for example `src/Tack/bin/Debug/net8.0-windows/TackData`). Tack then stores everything there
+built exe (for example `src/Tack/bin/Debug/net10.0-windows/TackData`). Tack then stores everything there
 (portable mode) instead of in `%LOCALAPPDATA%\Tack`. Delete the folder's contents to see the first-run
 experience again.
 

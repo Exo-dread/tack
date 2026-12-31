@@ -314,6 +314,14 @@ internal sealed class FolderSync : IDisposable
 
     // ---------------------------------------------------------------- running
 
+    /// <summary>
+    /// How long until a file set aside as written too far ahead can be read again: one more cycle then,
+    /// since nothing in the folder changes to start one. Null if there's none, or it's more than a day
+    /// away (a clock that's plainly wrong): later cycles look at it anyway.
+    /// </summary>
+    internal static TimeSpan? DueIn(long? due, long nowMs) =>
+        due is { } at && at - nowMs <= 86_400_000 ? TimeSpan.FromMilliseconds(Math.Max(1000, at - nowMs)) : null;
+
     private void Schedule(TimeSpan delay)
     {
         if (_disposed) return;
@@ -505,6 +513,7 @@ internal sealed class FolderSync : IDisposable
             if (ClaimMode && !Directory.Exists(folder.Devices)) throw new SyncException(SyncErrorKind.NoSpare, "No devices folder yet");
             var result = await CycleAsync(folder, root, collisionRetried: false);
             _failures = 0;
+            if (!_again) retry = DueIn(result.Due, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             SetStatus(new SyncStatus(SyncPhase.Synced, root, result.LastSync, null, result.Peers, result.Problems));
         }
         catch (SyncException ex) when (ex.Kind == SyncErrorKind.NoSpare)
@@ -560,7 +569,7 @@ internal sealed class FolderSync : IDisposable
         }
     }
 
-    private async Task<(long LastSync, List<PeerInfo> Peers, List<(string, DeviceFileProblem)> Problems)> CycleAsync(LocalSyncFolder folder, string root, bool collisionRetried)
+    private async Task<(long LastSync, List<PeerInfo> Peers, List<(string, DeviceFileProblem)> Problems, long? Due)> CycleAsync(LocalSyncFolder folder, string root, bool collisionRetried)
     {
         string key = FolderKey(root);
         var meta = LoadMeta() is { } m && m.Folder == key ? m : SyncMeta.Empty(key);
@@ -590,7 +599,7 @@ internal sealed class FolderSync : IDisposable
             await SaveMetaAsync(meta);
             _takeIn.ExceptWith(asked);
             if (folder.Claim) RetireIfDone(folder, key);
-            return (meta.LastSync, result.Peers, result.Problems);
+            return (meta.LastSync, result.Peers, result.Problems, result.Due);
         }
         catch (DeviceCollisionException) when (!collisionRetried)
         {

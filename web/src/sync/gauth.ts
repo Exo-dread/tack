@@ -64,7 +64,11 @@ export class GoogleAuth {
     this._email = '';
   }
 
-  /** Signs out at the Worker, which revokes the access at Google and clears its cookie. Best effort. */
+  /**
+   * Signs out at the Worker, which clears this browser's cookie, the only copy it keeps of the refresh
+   * token. Not revoked at Google: that would sign out your other browsers too. So a copy of the cookie
+   * made before still works, until its 180 days are up or you remove Tack's access at Google. Best effort.
+   */
   async signOut(): Promise<void> {
     this.forget();
     try {

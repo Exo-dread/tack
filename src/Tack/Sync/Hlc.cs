@@ -13,6 +13,10 @@ internal sealed class Hlc
     /// only be corrupt; they aren't adopted. Anything nearer is, even if another device's clock is
     /// wrong: whatever you do next must win over what you've seen. Files and clocks use the same
     /// window, so a device whose clock once ran far ahead isn't left stamping what no one accepts.
+    /// Clocks differ by seconds or minutes, though, so what one device adopts at the very edge another
+    /// doesn't accept yet: such a file is read again when it does (<see cref="FileSummary.Due"/>). A
+    /// narrower window for adopting wouldn't do: a change taken in but not adopted would win over your
+    /// next one, and a clock set to the wrong year is 365 days ahead.
     /// </summary>
     private const long MaxAheadMs = Stamp.MaxAheadMs;
 

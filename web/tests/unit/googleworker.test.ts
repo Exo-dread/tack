@@ -548,6 +548,14 @@ describe('the Google sign-in Worker', () => {
       expect(google.calls).toEqual([]);
     });
 
+    it('signs out this browser only: a copy of its cookie made before still works, until it runs out or the access is removed at Google', async () => {
+      const { session } = await signIn();
+      await call(post('signout', session));
+      expect((await call(post('token', session))).status).toBe(200); // as docs/GOOGLE-DRIVE.md says: nothing is stored that could refuse it
+      google.answer(TOKEN, new Response('{"error":"invalid_grant"}', { status: 400 })); // removed at myaccount.google.com/permissions
+      expect(await (await call(post('token', session))).json()).toEqual({ error: 'revoked' });
+    });
+
     it('answers 204 with no session, without calling Google', async () => {
       const r = await call(post('signout'));
       expect(r.status).toBe(204);

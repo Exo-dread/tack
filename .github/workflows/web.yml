@@ -19,9 +19,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # nothing here pushes
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: web/.node-version
           cache: npm
@@ -42,7 +44,7 @@ jobs:
           CI: 'true'
 
       - name: Keep the build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tack-focus-dist-${{ github.sha }}
           path: web/dist
@@ -62,12 +64,13 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # The branch as pushed (the tests ran on its merge with main).
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: web/.node-version
           cache: npm
@@ -91,7 +94,7 @@ jobs:
           grep -q "$VITE_MS_CLIENT_ID" dist/.well-known/microsoft-identity-association.json
 
       - name: Keep the site for the deploy job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site-${{ github.run_id }}
           path: web/dist
@@ -113,24 +116,25 @@ jobs:
         working-directory: .github/cloudflare
     steps:
       # Only the locked wrangler manifest and the Node version: none of the repository's code.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
           sparse-checkout: |
             .github/cloudflare
             web/.node-version
           sparse-checkout-cone-mode: false
 
-      - uses: actions/setup-node@v4
+      # No npm cache here: the jobs that run the repository's code can write to it, and this one
+      # holds the Cloudflare token. wrangler comes from the registry, checked against the lockfile.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: web/.node-version
-          cache: npm
-          cache-dependency-path: .github/cloudflare/package-lock.json
 
       - name: Install the locked wrangler
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: site-${{ github.run_id }}
           path: site
