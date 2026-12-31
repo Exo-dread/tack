@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.0 (unreleased)
+## 1.12.0 (2026-12-31)
 
 - **On .NET 10.** Tack now runs on .NET 10, which Microsoft supports until November 2028; support for
   .NET 8 ended on 10 November 2026. The setup and the zip still bring everything they need, and are about

@@ -1,6 +1,6 @@
 # Tack Focus changelog
 
-## 0.8.2 (unreleased)
+## 0.8.2 (31 December 2026)
 
 - **Steadier sync.** A sync file dated more than a year ahead (a device with its clock set wrong, say)
   no longer keeps another device's changes from arriving for good: Tack reads such a file again when
